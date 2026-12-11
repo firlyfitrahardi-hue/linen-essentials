@@ -63,6 +63,12 @@ export async function garmentKeys(file, kind, slug) {
     }
   }
 
+  // how high the collar stands: the topmost garment pixel near the centre line
+  const collarTop = () => {
+    let y = H
+    for (let x = Math.round(cx - W * 0.06); x <= cx + W * 0.06; x++) if (topY[x] >= 0) y = Math.min(y, topY[x])
+    return y
+  }
   const sleeve = SLEEVES[slug] ?? 'none'
   if (sleeve === 'halter') {
     // a halter hangs from the neck: pin it across the bust instead of at the shoulders
@@ -71,7 +77,7 @@ export async function garmentKeys(file, kind, slug) {
     const b = { l: Math.min(...sg.map((v) => v.l)), r: Math.max(...sg.map((v) => v.r)) }
     const hy = H - 1
     const h = runAt(hy - Math.round(H * 0.03), cx)
-    return { chest: true, sl: n(b.l, by), sr: n(b.r, by), hl: n(h.l, hy), hr: n(h.r, hy) }
+    return { chest: true, sl: n(b.l, by), sr: n(b.r, by), hl: n(h.l, hy), hr: n(h.r, hy), ct: n(cx, collarTop()) }
   }
   // shoulder corner: walking out from the neck, the first place the top edge turns steeply down
   const k = Math.max(4, Math.round(W * 0.035))
@@ -101,7 +107,7 @@ export async function garmentKeys(file, kind, slug) {
   const hl = Math.max(hr0.l, xl - half * 0.25)
   const hr = Math.min(hr0.r, xr + half * 0.25)
 
-  const keys = { sl: n(xl, sy), sr: n(xr, sy), hl: n(hl, hy), hr: n(hr, hy) }
+  const keys = { sl: n(xl, sy), sr: n(xr, sy), hl: n(hl, hy), hr: n(hr, hy), ct: n(cx, collarTop()) }
 
   if (sleeve === 'long' || sleeve === 'elbow') {
     const cuff = (dir) => {

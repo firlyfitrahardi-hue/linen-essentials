@@ -62,6 +62,12 @@ scroll scrub, transitions become instant, and the colour changes stay.
     is searched in overlapping crops, and the best hit is re-detected on a tight crop for precise joints.
     Poses that are not an upright, front-facing torso (seated, tipped, upside down) are rejected with a
     message instead of fitted badly. The stage auto-frames to the person (head to ankles, 3:4).
+  - **Layering**: three layers, photo → garment → the person's head and neck. The front layer is the
+    person's own pixels (segmentation mask) inside a region above a collar line. That line dips to the
+    neck base at centre front and rises toward the sides of the neck by the garment's own collar height
+    (the `ct` keypoint). So a collar wraps around the neck instead of covering it, and the face is never
+    covered. The edge is feathered 2.5px. For the sample model, the mask is baked as
+    `public/img/sample-mask.png` (from `window.__measureSample()` in dev).
   - **Light**: garment brightness follows the picture's luminance, so studio cut-outs don't glow in dim
     rooms.
   - The camera view is mirrored, and the garment mirrors with it.
@@ -80,6 +86,7 @@ scroll scrub, transitions become instant, and the colour changes stay.
 | `public/garments/*.webp` | **AI-generated** (Higgsfield `gpt_image_2_5`, medium, transparent): ghost-mannequin cut-outs, each generated from that piece's Tokopedia photo as reference |
 | `public/img/peg.webp` | **AI-generated** (same model): wooden clothes peg |
 | `public/img/linen-macro.webp` | **AI-generated** (same model): undyed linen weave close-up |
+| `public/img/sample-mask.png` | Segmentation mask of the sample model, measured with MediaPipe in the browser |
 | `public/img/sample-model.webp` | **AI-generated** (same model): synthetic sample person for the fitting room, labelled on the page |
 | `public/og.jpg` | Composed in `sharp` from the cut-outs above |
 
@@ -101,10 +108,11 @@ Checked at 1440×900, 1024×768 and 375×812 in the running dev server and the p
 
 **Known limits**
 1. The try-on is a warped 2D overlay. It follows arms, legs and body width, but there is no cloth
-   physics, no depth (arms crossing the body stay behind the garment) and no occlusion of the person's
+   physics, depth only for the head and neck (arms crossing the body stay behind the garment) and no occlusion of the person's
    own clothes: a flared sleeve underneath can show past a shorter one on top. It is a guide to colour,
    cut and proportion, and the page says so. Photo detection takes about 0.5–1 s, or about 2 s when
-   it has to search crops.
+   it has to search crops. Back views are rejected only when the pose model labels the shoulders as
+   seen from behind, which it does not always do.
 2. The live camera loop could not be exercised here (the preview browser blocks cameras). The photo path
    was verified end to end with a brand photo, and the declined-camera path was verified. Test the camera
    on a phone over HTTPS before showing the brand.

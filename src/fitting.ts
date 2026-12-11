@@ -1,9 +1,9 @@
 // The fitting room. MediaPipe Pose Landmarker finds the body's joints and silhouette in the camera
 // feed or a photo; fit-engine pins each garment to that body and warps it into place.
 // Everything runs in the browser: no frame or photo leaves the device.
-import type { NormalizedLandmark, PoseLandmarker, PoseLandmarkerResult } from '@mediapipe/tasks-vision'
+import type { MPMask, NormalizedLandmark, PoseLandmarker, PoseLandmarkerResult } from '@mediapipe/tasks-vision'
 import { asset, bySlug, pieces, rupiah, type Piece } from './data'
-import { controlPoints, drawWarped, rowWidth, thinPlate, type V } from './fit-engine'
+import { controlPoints, drawWarped, frontRegion, rowWidth, thinPlate, type V } from './fit-engine'
 
 const MODEL =
   'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'
@@ -18,14 +18,16 @@ const SAMPLE: { pose: Record<number, [number, number]>; widths: Measures } | nul
     15: [0.6745, 0.495], 16: [0.3088, 0.501], 23: [0.5625, 0.4801], 24: [0.4275, 0.4844], 25: [0.5779, 0.6886],
     26: [0.4083, 0.6914], 27: [0.6078, 0.8768], 28: [0.3758, 0.8796],
   },
-  widths: { shoulder: 0.3036, hip: 0.2564 },
+  widths: { shoulder: 0.3036, hip: 0.2564, neck: 0.1409 },
 }
 
 type Source = 'sample' | 'photo' | 'camera'
 type Pt = { x: number; y: number; v: number }
 type Pose = Record<number, Pt>
 /** Silhouette widths as fractions of the source width. */
-type Measures = { shoulder?: number; hip?: number }
+type Measures = { shoulder?: number; hip?: number; neck?: number }
+/** The person's silhouette: a mask image covering `rect` of the source, in source pixels. */
+type Silhouette = { img: CanvasImageSource; rect: Rect }
 type Rect = { x: number; y: number; w: number; h: number }
 const USED = [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28]
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
@@ -64,17 +66,40 @@ const toPose = (lms: NormalizedLandmark[] | undefined): Pose | null => {
   return pose
 }
 
-/** Shoulder and hip widths of the silhouette, read from the segmentation mask on two rows. */
+/** Shoulder, hip and neck widths of the silhouette, read from the segmentation mask. */
 function measure(res: PoseLandmarkerResult, p: Pose): Measures {
   const m = res.segmentationMasks?.[0]
   if (!m) return {}
   const data = m.getAsFloat32Array()
+  const shX = (p[11].x + p[12].x) / 2
   const shY = (p[11].y + p[12].y) / 2
   const hipY = (p[23].y + p[24].y) / 2
+  const row = (x: number, y: number) => rowWidth(data, m.width, m.height, x, y) ?? undefined
   return {
-    shoulder: rowWidth(data, m.width, m.height, (p[11].x + p[12].x) / 2, shY + (hipY - shY) * 0.04) ?? undefined,
-    hip: rowWidth(data, m.width, m.height, (p[23].x + p[24].x) / 2, hipY) ?? undefined,
+    shoulder: row(shX, shY + (hipY - shY) * 0.04),
+    hip: row((p[23].x + p[24].x) / 2, hipY),
+    neck: p[0].v > 0.5 ? row(shX + (p[0].x - shX) * 0.4, shY + (p[0].y - shY) * 0.3) : undefined,
   }
+}
+
+/** Copies a segmentation mask into the alpha of a small canvas (at most 360px wide). */
+function maskInto(m: MPMask, c: HTMLCanvasElement = document.createElement('canvas')) {
+  const data = m.getAsFloat32Array()
+  const step = Math.max(1, Math.ceil(m.width / 360))
+  const w = Math.floor(m.width / step)
+  const h = Math.floor(m.height / step)
+  if (c.width !== w || c.height !== h) {
+    c.width = w
+    c.height = h
+  }
+  const x = c.getContext('2d')!
+  const out = x.createImageData(w, h)
+  for (let j = 0; j < h; j++) {
+    const row = j * step * m.width
+    for (let i = 0; i < w; i++) out.data[(j * w + i) * 4 + 3] = data[row + i * step] * 255
+  }
+  x.putImageData(out, 0, 0)
+  return c
 }
 
 export function mountFitting(root: HTMLElement) {
@@ -107,6 +132,12 @@ export function mountFitting(root: HTMLElement) {
   layer.width = CW
   layer.height = CH
   const lctx = layer.getContext('2d')!
+  const front = document.createElement('canvas')
+  front.width = CW
+  front.height = CH
+  const fctx = front.getContext('2d')!
+  const camMask = document.createElement('canvas')
+  let sil: Silhouette | null = null
   const probe = document.createElement('canvas')
   probe.width = probe.height = 16
   const pctx = probe.getContext('2d', { willReadFrequently: true })!
@@ -254,12 +285,38 @@ export function mountFitting(root: HTMLElement) {
     ctx.filter = light < 0.99 ? `brightness(${light.toFixed(3)})` : 'none'
     ctx.drawImage(layer, 0, 0)
     ctx.restore()
+
+    // Layering: the head and neck go back on top, so the collar wraps the neck instead of covering it.
+    if (piece.kind === 'bottom' || !sil) return
+    const ct = piece.keys.ct
+    const region = frontRegion(
+      P,
+      (ids) => visibleAll(p, ids),
+      meas.neck ? (meas.neck * sw * k) / 2 : undefined,
+      ct ? map({ x: ct[0] * img.naturalWidth, y: ct[1] * img.naturalHeight }) : null,
+    )
+    if (!region) return
+    fctx.save()
+    fctx.setTransform(1, 0, 0, 1, 0, 0)
+    fctx.globalCompositeOperation = 'source-over'
+    fctx.clearRect(0, 0, CW, CH)
+    fctx.filter = 'blur(2.5px)'
+    fctx.fill(region)
+    fctx.filter = 'none'
+    if (mirror) fctx.setTransform(-1, 0, 0, 1, CW, 0)
+    fctx.globalCompositeOperation = 'destination-in'
+    const r = sil.rect
+    fctx.drawImage(sil.img, (r.x - fr.x) * k, (r.y - fr.y) * k, r.w * k, r.h * k)
+    fctx.globalCompositeOperation = 'source-in'
+    fctx.drawImage(src, fr.x, fr.y, fr.w, fr.h, 0, 0, CW, CH)
+    fctx.restore()
+    ctx.drawImage(front, 0, 0)
   }
 
   // ---- smoothing --------------------------------------------------------------
   function ingest(next: Pose | null, alpha: number, m?: Measures) {
     if (m) {
-      for (const key of ['shoulder', 'hip'] as const) {
+      for (const key of ['shoulder', 'hip', 'neck'] as const) {
         const v = m[key]
         if (v === undefined) continue
         const old = meas[key]
@@ -299,7 +356,11 @@ export function mountFitting(root: HTMLElement) {
   const cropCtx = cropCanvas.getContext('2d')!
 
   /** Runs the landmarker on a region of the image; landmarks and widths come back in whole-image fractions. */
-  function detectIn(lm: PoseLandmarker, img: HTMLImageElement, r: Rect): { pose: Pose; widths: Measures; score: number } | null {
+  function detectIn(
+    lm: PoseLandmarker,
+    img: HTMLImageElement,
+    r: Rect,
+  ): { pose: Pose; widths: Measures; score: number; sil: Silhouette | null } | null {
     const sw = img.naturalWidth
     const sh = img.naturalHeight
     const scale = Math.min(1, 720 / Math.max(r.w, r.h))
@@ -313,15 +374,18 @@ export function mountFitting(root: HTMLElement) {
       return null
     }
     const w = measure(res, local)
+    const mk = res.segmentationMasks?.[0]
+    const silImg = mk ? maskInto(mk) : null
     res.close()
     const pose: Pose = {}
     for (const i of USED) pose[i] = { x: (r.x + local[i].x * r.w) / sw, y: (r.y + local[i].y * r.h) / sh, v: local[i].v }
     const widths: Measures = {
       shoulder: w.shoulder !== undefined ? (w.shoulder * r.w) / sw : undefined,
       hip: w.hip !== undefined ? (w.hip * r.w) / sw : undefined,
+      neck: w.neck !== undefined ? (w.neck * r.w) / sw : undefined,
     }
     const score = [11, 12, 23, 24].reduce((a, i) => a + local[i].v, 0) / 4
-    return { pose, widths, score }
+    return { pose, widths, score, sil: silImg ? { img: silImg, rect: r } : null }
   }
 
   /** An upright, front-facing torso: shoulders above hips, not tipped over, plausibly proportioned. */
@@ -334,7 +398,9 @@ export function mountFitting(root: HTMLElement) {
     const span = Math.hypot((p[11].x - p[12].x) * sw, (p[11].y - p[12].y) * sh)
     const upright = (hipY - shY) / (torso || 1)
     const headOk = p[0].v < 0.5 || p[0].y * sh < shY
-    return torso > 0 && upright > 0.85 && span / torso > 0.45 && span / torso < 1.25 && headOk
+    // facing the camera, the left shoulder (11) is on the right of the picture; from behind it flips
+    const facing = p[11].x > p[12].x
+    return facing && torso > 0 && upright > 0.85 && span / torso > 0.45 && span / torso < 1.25 && headOk
   }
 
   /** Height of the person as a fraction of the image height. */
@@ -398,6 +464,7 @@ export function mountFitting(root: HTMLElement) {
       const hit = await findPerson(img)
       const next = hit?.pose ?? null
       meas = {}
+      sil = hit?.sil ?? null
       ingest(next, 1, hit?.widths)
       if (!next || !visibleAll(next, [11, 12, 23, 24])) {
         smooth = null
@@ -405,7 +472,8 @@ export function mountFitting(root: HTMLElement) {
       } else if (piece.kind !== 'top' && !visibleAll(next, [27, 28])) {
         say('For trousers and dresses, a photo that shows you down to your ankles fits best.')
       } else say('')
-    } catch {
+    } catch (err) {
+      console.error(err)
       smooth = null
       say("The fitting room couldn't load. Check your connection and try again.", 'error')
     }
@@ -415,7 +483,12 @@ export function mountFitting(root: HTMLElement) {
   async function useSample() {
     stopCamera()
     setSource('sample')
-    still = await loadImage(asset('img/sample-model.webp'))
+    const [img, mask] = await Promise.all([
+      loadImage(asset('img/sample-model.webp')),
+      loadImage(asset('img/sample-mask.png')).catch(() => null),
+    ])
+    still = img
+    sil = mask ? { img: mask, rect: { x: 0, y: 0, w: img.naturalWidth, h: img.naturalHeight } } : null
     if (SAMPLE) {
       const p: Pose = {}
       for (const i of USED) p[i] = { x: SAMPLE.pose[i][0], y: SAMPLE.pose[i][1], v: 1 }
@@ -441,6 +514,7 @@ export function mountFitting(root: HTMLElement) {
     }
     smooth = null
     meas = {}
+    sil = null
     draw()
     await detectStill(still)
   }
@@ -454,6 +528,7 @@ export function mountFitting(root: HTMLElement) {
     setSource('camera')
     smooth = null
     meas = {}
+    sil = null
     say('Opening your camera…')
     try {
       stream = await navigator.mediaDevices.getUserMedia({
@@ -493,6 +568,11 @@ export function mountFitting(root: HTMLElement) {
         frameCount++
         if (next && visibleAll(next, [11, 12, 23, 24])) {
           ingest(next, 0.45, frameCount % 6 === 0 ? measure(res, next) : undefined)
+          const mk = res.segmentationMasks?.[0]
+          if (mk && frameCount % 2 === 0) {
+            maskInto(mk, camMask)
+            sil = { img: camMask, rect: { x: 0, y: 0, w: video.videoWidth, h: video.videoHeight } }
+          }
           if (!hinted) {
             say('')
             hinted = true
@@ -558,9 +638,24 @@ export function mountFitting(root: HTMLElement) {
       const res = lm.detect(img)
       const p = toPose(res.landmarks[0])!
       const widths = measure(res, p)
+      const mc = maskInto(res.segmentationMasks![0])
       res.close()
+      // a hard-edged, quarter-size mask compresses to a few kilobytes
+      const small = document.createElement('canvas')
+      small.width = Math.round(img.naturalWidth / 4)
+      small.height = Math.round(img.naturalHeight / 4)
+      small.getContext('2d')!.drawImage(mc, 0, 0, small.width, small.height)
+      const sx = small.getContext('2d')!
+      const d = sx.getImageData(0, 0, small.width, small.height)
+      for (let i = 3; i < d.data.length; i += 4) d.data[i] = d.data[i] > 127 ? 255 : 0
+      sx.putImageData(d, 0, 0)
       const pose = Object.fromEntries(USED.map((i) => [i, [+p[i].x.toFixed(4), +p[i].y.toFixed(4)]]))
-      return JSON.stringify({ pose, widths: { shoulder: +widths.shoulder!.toFixed(4), hip: +widths.hip!.toFixed(4) } })
+      const r4 = (v?: number) => (v === undefined ? undefined : +v.toFixed(4))
+      return JSON.stringify({
+        pose,
+        widths: { shoulder: r4(widths.shoulder), hip: r4(widths.hip), neck: r4(widths.neck) },
+        mask: small.toDataURL('image/png'),
+      })
     }
   }
 

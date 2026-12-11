@@ -18,6 +18,8 @@ export interface Keys {
   lr?: KP
   lw?: number
   chest?: boolean
+  /** top of the collar at the centre line */
+  ct?: KP
 }
 export interface Garment {
   kind: 'top' | 'bottom' | 'dress'
@@ -34,6 +36,7 @@ const sub = (a: V, b: V): V => ({ x: a.x - b.x, y: a.y - b.y })
 const mul = (a: V, k: number): V => ({ x: a.x * k, y: a.y * k })
 const mid = (a: V, b: V): V => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })
 const len = (a: V) => Math.hypot(a.x, a.y)
+const dot = (a: V, b: V) => a.x * b.x + a.y * b.y
 const norm = (a: V): V => {
   const l = len(a) || 1
   return { x: a.x / l, y: a.y / l }
@@ -132,7 +135,7 @@ export function controlPoints(
   const widthT = (k.chest ? shoulderW * 0.74 : shoulderW) * fitMul
   const s = widthT / len(sub(gB, gA))
   // shoulder seams sit on top of the shoulder, a little above the joints; a halter across the bust
-  const c = k.chest ? add(shMid, mul(down, span * 0.48)) : sub(shMid, mul(down, span * 0.03))
+  const c = k.chest ? add(shMid, mul(down, span * 0.48)) : sub(shMid, mul(down, span * 0.11))
   const T = (p: V) => add(c, add(mul(across, (p.x - gC.x) * s), mul(down, (p.y - gC.y) * s)))
 
   const pA = T(gA)
@@ -314,4 +317,57 @@ export function rowWidth(mask: Float32Array, mw: number, mh: number, xN: number,
   while (l > 0 && on(l - 1)) l--
   while (r < mw - 1 && on(r + 1)) r++
   return (r - l + 1) / mw
+}
+
+// ---- layering ------------------------------------------------------------------------
+
+/**
+ * The part of the picture that stays in front of a top: the head, and the neck down to a collar line
+ * that dips to the neck base at the centre front and rises toward the sides of the neck, so a collar
+ * wraps around the neck instead of covering it. Returns null when the head is not in view.
+ * collarTop is the garment's collar top in canvas pixels (already warped), or null.
+ */
+export function frontRegion(
+  P: (i: number) => V,
+  seen: (ids: number[]) => boolean,
+  neckHalf: number | undefined,
+  collarTop: V | null,
+): Path2D | null {
+  if (!seen([0, 11, 12])) return null
+  const sA = P(12)
+  const sB = P(11)
+  const span = len(sub(sB, sA))
+  const across = norm(sub(sB, sA))
+  const shMid = mid(sA, sB)
+  const N = P(0)
+  let down: V = { x: -across.y, y: across.x }
+  if (dot(sub(shMid, N), down) < 0) down = mul(down, -1)
+  const drop = dot(sub(shMid, N), down) // nose to shoulder line
+  if (drop < span * 0.2) return null
+  // the neck base sits a little above the shoulder joints, under the chin
+  const base = sub(shMid, mul(down, drop * 0.16))
+  const nb = add(base, mul(across, dot(sub(N, base), across) * 0.6))
+  const nh = clamp(neckHalf ?? span * 0.17, span * 0.12, span * 0.22)
+  const chin = drop * 0.55
+  const collar = collarTop ? dot(sub(nb, collarTop), down) : 0
+  const side = clamp(collar * 0.75, drop * 0.04, chin * 0.8)
+  const at = (t: number, up: number) => sub(add(nb, mul(across, t * nh)), mul(down, up))
+  const far = 4000
+  const L = at(-1.7, chin)
+  const R = at(1.7, chin)
+  const pts: V[] = [
+    sub(add(L, mul(across, -far)), mul(down, far)),
+    sub(add(R, mul(across, far)), mul(down, far)),
+    add(R, mul(across, far)),
+    R,
+  ]
+  for (let i = 17; i >= -17; i--) {
+    const t = i / 10
+    pts.push(at(t, side * Math.min(1, t * t)))
+  }
+  pts.push(L, add(L, mul(across, -far)))
+  const path = new Path2D()
+  pts.forEach((p, i) => (i ? path.lineTo(p.x, p.y) : path.moveTo(p.x, p.y)))
+  path.closePath()
+  return path
 }
