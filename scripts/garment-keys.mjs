@@ -72,12 +72,24 @@ export async function garmentKeys(file, kind, slug) {
   const sleeve = SLEEVES[slug] ?? 'none'
   if (sleeve === 'halter') {
     // a halter hangs from the neck: pin it across the bust instead of at the shoulders
-    const by = Math.round(H * 0.3)
+    const by = Math.round(H * 0.4) // where the armhole curve meets the side seam
     const sg = segments(by)
     const b = { l: Math.min(...sg.map((v) => v.l)), r: Math.max(...sg.map((v) => v.r)) }
     const hy = H - 1
     const h = runAt(hy - Math.round(H * 0.03), cx)
-    return { chest: true, sl: n(b.l, by), sr: n(b.r, by), hl: n(h.l, hy), hr: n(h.r, hy), ct: n(cx, collarTop()) }
+    // the neck strap: its outer edges just under the top
+    const ty = collarTop()
+    const strap = runAt(ty + Math.round(H * 0.015), cx)
+    return {
+      chest: true,
+      sl: n(b.l, by),
+      sr: n(b.r, by),
+      hl: n(h.l, hy),
+      hr: n(h.r, hy),
+      ct: n(cx, ty),
+      nl: n(strap.l, ty),
+      nr: n(strap.r, ty),
+    }
   }
   // shoulder corner: walking out from the neck, the first place the top edge turns steeply down
   const k = Math.max(4, Math.round(W * 0.035))

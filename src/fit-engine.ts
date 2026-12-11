@@ -20,6 +20,9 @@ export interface Keys {
   chest?: boolean
   /** top of the collar at the centre line */
   ct?: KP
+  /** a halter's neck strap, outer edges at the top */
+  nl?: KP
+  nr?: KP
 }
 export interface Garment {
   kind: 'top' | 'bottom' | 'dress'
@@ -120,6 +123,7 @@ export function controlPoints(
   }
 
   if (!k.sl || !k.sr || !k.hl || !k.hr) return null
+  if (k.chest && k.nl && k.nr) return halter(k, G, P, seen, widths, fitMul)
   const sA = P(12)
   const sB = P(11)
   const span = len(sub(sB, sA))
@@ -165,6 +169,56 @@ export function controlPoints(
   }
   sleeve(k.cl, gA, pA, 14, 16)
   sleeve(k.cr, gB, pB, 13, 15)
+  return { src, dst }
+}
+
+/**
+ * A halter sports bra: the strap circles the base of the neck, the underarm corners sit on the sides of
+ * the torso at armpit height, and the hem stops at the lower ribs. Pinned separately so its length
+ * follows the torso instead of its width.
+ */
+function halter(
+  k: Keys,
+  G: (p: KP) => V,
+  P: (i: number) => V,
+  seen: (ids: number[]) => boolean,
+  widths: Widths,
+  fitMul: number,
+): { src: V[]; dst: V[] } | null {
+  const sA = P(12)
+  const sB = P(11)
+  const span = len(sub(sB, sA))
+  if (span < 6) return null
+  const across = norm(sub(sB, sA))
+  const shMid = mid(sA, sB)
+  const hips = seen([23, 24])
+  const hipMid = hips ? mid(P(24), P(23)) : null
+  const down = hipMid ? norm(sub(hipMid, shMid)) : { x: -across.y, y: across.x }
+  const torso = hipMid ? len(sub(hipMid, shMid)) : span * 1.25
+  const shoulderW = clamp(widths.shoulder ?? span * 1.3, span * 1.12, span * 1.7)
+  const at = (along: number, side: number) => add(shMid, add(mul(down, along), mul(across, side)))
+
+  // the torso at the armpits is a little narrower than the shoulders' silhouette
+  const armHalf = shoulderW * 0.36 * fitMul
+  const gA = G(k.sl!)
+  const gB = G(k.sr!)
+  const bust = len(sub(gB, gA))
+  const hA = G(k.hl!)
+  const hB = G(k.hr!)
+  const hemHalf = armHalf * (len(sub(hB, hA)) / bust)
+  const nA = G(k.nl!)
+  const nB = G(k.nr!)
+  const strapHalf = clamp(span * 0.2, span * 0.15, armHalf * 0.6) * fitMul
+
+  const src: V[] = [nA, nB, gA, gB, hA, hB]
+  const dst: V[] = [
+    at(-span * 0.16, -strapHalf),
+    at(-span * 0.16, strapHalf),
+    at(torso * 0.2, -armHalf),
+    at(torso * 0.2, armHalf),
+    at(torso * 0.66, -hemHalf),
+    at(torso * 0.66, hemHalf),
+  ]
   return { src, dst }
 }
 
