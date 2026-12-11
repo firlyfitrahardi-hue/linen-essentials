@@ -165,7 +165,7 @@ export function mountFitting(root: HTMLElement) {
   async function garmentImage(p: Piece) {
     let img = garments.get(p.slug)
     if (!img) {
-      img = await loadImage(asset(`garments/${p.slug}.webp`))
+      img = await loadImage(asset(p.fitSrc))
       garments.set(p.slug, img)
     }
     return img

@@ -135,3 +135,51 @@ export async function garmentKeys(file, kind, slug) {
   }
   return keys
 }
+
+/**
+ * The fitting room's copy of a top, without the inside back of the neck. A neck opening that is closed
+ * all round (a halter strap, a keyhole) is a hole in the cut-out; the fabric directly above that hole
+ * is the strap behind the neck, which a wearer's neck hides. It is erased so the neck shows through.
+ * Writes `out` and returns true when something was removed, otherwise writes nothing.
+ */
+export async function withoutInnerBack(file, out) {
+  const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+  const { width: W, height: H } = info
+  const clear = (i) => data[i * 4 + 3] < 40
+  // flood the transparent pixels reachable from the border: everything else transparent is a hole
+  const outside = new Uint8Array(W * H)
+  const stack = []
+  for (let x = 0; x < W; x++) stack.push(x, (H - 1) * W + x)
+  for (let y = 0; y < H; y++) stack.push(y * W, y * W + W - 1)
+  while (stack.length) {
+    const i = stack.pop()
+    if (outside[i] || !clear(i)) continue
+    outside[i] = 1
+    const x = i % W
+    if (x > 0) stack.push(i - 1)
+    if (x < W - 1) stack.push(i + 1)
+    if (i >= W) stack.push(i - W)
+    if (i < W * (H - 1)) stack.push(i + W)
+  }
+  // the neck hole: the hole pixels in the top 45%, near the centre line
+  const holeTop = new Array(W).fill(-1)
+  let count = 0
+  for (let y = 0; y < Math.round(H * 0.45); y++) {
+    for (let x = Math.round(W * 0.2); x < W * 0.8; x++) {
+      const i = y * W + x
+      if (clear(i) && !outside[i]) {
+        if (holeTop[x] < 0) holeTop[x] = y
+        count++
+      }
+    }
+  }
+  if (count < W * H * 0.002) return false
+  // erase the fabric above the hole in each of its columns, a little past its edges
+  const pad = 2
+  for (let x = 0; x < W; x++) {
+    if (holeTop[x] < 0) continue
+    for (let y = 0; y < holeTop[x] + pad && y < H; y++) data[(y * W + x) * 4 + 3] = 0
+  }
+  await sharp(data, { raw: { width: W, height: H, channels: 4 } }).webp({ quality: 84, alphaQuality: 90 }).toFile(out)
+  return true
+}

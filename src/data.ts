@@ -39,13 +39,15 @@ export interface Piece {
   anchor: Anchor
   /** Points the fitting room pins to a body (scripts/garment-keys.mjs). */
   keys: Keys
+  /** The cut-out the fitting room draws: without the strap behind the neck, where the piece has one. */
+  fitSrc: string
 }
 
 const P = (slug: string) => `${STORE}/${slug}`
 
 // Names, prices and links from the Tokopedia store on 12 December 2026.
 // Descriptions are drawn from the brand's own product photos.
-const catalogue: Omit<Piece, 'kind' | 'colour' | 'ground' | 'on' | 'w' | 'h' | 'anchor' | 'keys'>[] = [
+const catalogue: Omit<Piece, 'kind' | 'colour' | 'ground' | 'on' | 'w' | 'h' | 'anchor' | 'keys' | 'fitSrc'>[] = [
   {
     slug: 'london', place: 'London', name: 'Tailored Jacket', line: 'City', price: 769000, colourName: 'cocoa',
     blurb: 'A rounded Peter Pan collar, knotted frog buttons down the front and piped cuffs that flare a little.',
@@ -139,7 +141,7 @@ function groundFor(colour: string): { ground: string; on: string } {
   return { ground: hex(g), on: contrast(g, INK) > contrast(g, PAPER) ? hex(INK) : hex(PAPER) }
 }
 
-type Entry = { type: string; w: number; h: number; colour: string; anchors: Record<string, { y: number; l?: number; r?: number }>; keys: Keys }
+type Entry = { type: string; w: number; h: number; colour: string; anchors: Record<string, { y: number; l?: number; r?: number }>; keys: Keys; fit?: boolean }
 const m = manifest as unknown as Record<string, Entry>
 
 export const pieces: Piece[] = catalogue.map((c) => {
@@ -154,6 +156,7 @@ export const pieces: Piece[] = catalogue.map((c) => {
     h: e.h,
     anchor: { y: a.y, l: a.l ?? 0.2, r: a.r ?? 0.8 },
     keys: e.keys,
+    fitSrc: `garments/${c.slug}${e.fit ? '-fit' : ''}.webp`,
   }
 })
 
