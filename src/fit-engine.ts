@@ -132,7 +132,8 @@ export function controlPoints(
   const gA = G(k.sl)
   const gB = G(k.sr)
   const gC = mid(gA, gB)
-  const widthT = (k.chest ? shoulderW * 0.74 : shoulderW) * fitMul
+  // cloth sits a little outside the skin: a few percent of ease over the measured silhouette
+  const widthT = (k.chest ? shoulderW * 0.74 : shoulderW * 1.08) * fitMul
   const s = widthT / len(sub(gB, gA))
   // shoulder seams sit on top of the shoulder, a little above the joints; a halter across the bust
   const c = k.chest ? add(shMid, mul(down, span * 0.48)) : sub(shMid, mul(down, span * 0.11))
