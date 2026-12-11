@@ -249,9 +249,22 @@ button {
   .header-cta {
     margin-left: auto;
   }
+  .site-header {
+    gap: 1rem;
+  }
   .wordmark {
     font-size: 0.8125rem;
     letter-spacing: 0.22em;
+  }
+}
+@media (max-width: 400px) {
+  .wordmark {
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+  }
+  .header-cta {
+    padding: 0.45rem 0.8rem;
+    font-size: 0.875rem;
   }
 }
 
