@@ -363,7 +363,7 @@ export function frontRegion(
   ]
   for (let i = 17; i >= -17; i--) {
     const t = i / 10
-    pts.push(at(t, side * Math.min(1, t * t)))
+    pts.push(at(t, side * Math.min(1, Math.abs(t) ** 1.15)))
   }
   pts.push(L, add(L, mul(across, -far)))
   const path = new Path2D()

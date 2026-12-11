@@ -300,7 +300,7 @@ export function mountFitting(root: HTMLElement) {
     fctx.setTransform(1, 0, 0, 1, 0, 0)
     fctx.globalCompositeOperation = 'source-over'
     fctx.clearRect(0, 0, CW, CH)
-    fctx.filter = 'blur(2.5px)'
+    fctx.filter = 'blur(1.2px)'
     fctx.fill(region)
     fctx.filter = 'none'
     if (mirror) fctx.setTransform(-1, 0, 0, 1, CW, 0)
