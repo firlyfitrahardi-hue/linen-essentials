@@ -1,39 +1,34 @@
-// The fitting room. MediaPipe Pose Landmarker finds shoulders, hips, knees and ankles in the
-// camera feed or a photo, and the garment cut-out is mapped onto them with one affine transform.
+// The fitting room. MediaPipe Pose Landmarker finds the body's joints and silhouette in the camera
+// feed or a photo; fit-engine pins each garment to that body and warps it into place.
 // Everything runs in the browser: no frame or photo leaves the device.
-import type { NormalizedLandmark, PoseLandmarker } from '@mediapipe/tasks-vision'
+import type { NormalizedLandmark, PoseLandmarker, PoseLandmarkerResult } from '@mediapipe/tasks-vision'
 import { asset, bySlug, pieces, rupiah, type Piece } from './data'
+import { controlPoints, drawWarped, rowWidth, thinPlate, type V } from './fit-engine'
 
 const MODEL =
   'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'
 const CW = 900
 const CH = 1200
 
-// Landmarks of the sample model photo, measured once with the same Pose Landmarker so the
-// fitting room can show a fitted garment before anything is downloaded.
-const SAMPLE_POSE: Record<number, [number, number]> | null = {
-  11: [0.6138, 0.2262], 12: [0.3814, 0.2292], 23: [0.5625, 0.4801], 24: [0.4275, 0.4844],
-  25: [0.5779, 0.6886], 26: [0.4083, 0.6914], 27: [0.6078, 0.8768], 28: [0.3758, 0.8796],
-}
-
-// Per-piece corrections where the measured shoulder line is not the real one (halter, wrap
-// collar, wide sleeves). s scales the piece; dy moves it down, in shoulder widths.
-const TUNE: Record<string, { s?: number; dy?: number }> = {
-  london: { s: 0.94, dy: 0.06 },
-  maui: { s: 0.62, dy: 0.56 },
-  sydney: { s: 0.9, dy: 0.22 },
-  venice: { s: 0.74, dy: 0.2 },
-  berlin: { s: 0.96, dy: 0.24 },
-  seoul: { s: 0.95, dy: 0.2 },
-  ubud: { s: 0.95, dy: 0.04 },
-  monaco: { dy: 0.14 },
-  beijing: { s: 0.86, dy: 0.12 },
+// Pose and silhouette widths of the sample model photo, measured once with the same Pose Landmarker,
+// so the fitting room shows a fitted garment before anything is downloaded.
+const SAMPLE: { pose: Record<number, [number, number]>; widths: Measures } | null = {
+  pose: {
+    0: [0.5061, 0.1126], 11: [0.6138, 0.2262], 12: [0.3814, 0.2292], 13: [0.6284, 0.3715], 14: [0.3561, 0.374],
+    15: [0.6745, 0.495], 16: [0.3088, 0.501], 23: [0.5625, 0.4801], 24: [0.4275, 0.4844], 25: [0.5779, 0.6886],
+    26: [0.4083, 0.6914], 27: [0.6078, 0.8768], 28: [0.3758, 0.8796],
+  },
+  widths: { shoulder: 0.3036, hip: 0.2564 },
 }
 
 type Source = 'sample' | 'photo' | 'camera'
 type Pt = { x: number; y: number; v: number }
 type Pose = Record<number, Pt>
-const USED = [11, 12, 23, 24, 25, 26, 27, 28]
+/** Silhouette widths as fractions of the source width. */
+type Measures = { shoulder?: number; hip?: number }
+type Rect = { x: number; y: number; w: number; h: number }
+const USED = [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28]
+const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
 
 let landmarker: PoseLandmarker | null = null
 let landmarkerMode: 'IMAGE' | 'VIDEO' = 'IMAGE'
@@ -47,6 +42,7 @@ async function getLandmarker(mode: 'IMAGE' | 'VIDEO') {
         baseOptions: { modelAssetPath: MODEL, delegate },
         runningMode: mode,
         numPoses: 1,
+        outputSegmentationMasks: true,
       })
     try {
       landmarker = await make('GPU')
@@ -66,6 +62,19 @@ const toPose = (lms: NormalizedLandmark[] | undefined): Pose | null => {
   const pose: Pose = {}
   for (const i of USED) pose[i] = { x: lms[i].x, y: lms[i].y, v: lms[i].visibility ?? 1 }
   return pose
+}
+
+/** Shoulder and hip widths of the silhouette, read from the segmentation mask on two rows. */
+function measure(res: PoseLandmarkerResult, p: Pose): Measures {
+  const m = res.segmentationMasks?.[0]
+  if (!m) return {}
+  const data = m.getAsFloat32Array()
+  const shY = (p[11].y + p[12].y) / 2
+  const hipY = (p[23].y + p[24].y) / 2
+  return {
+    shoulder: rowWidth(data, m.width, m.height, (p[11].x + p[12].x) / 2, shY + (hipY - shY) * 0.04) ?? undefined,
+    hip: rowWidth(data, m.width, m.height, (p[23].x + p[24].x) / 2, hipY) ?? undefined,
+  }
 }
 
 export function mountFitting(root: HTMLElement) {
@@ -91,6 +100,16 @@ export function mountFitting(root: HTMLElement) {
   let source: Source = 'sample'
   let still: HTMLImageElement | null = null
   let smooth: Pose | null = null
+  let meas: Measures = {}
+  let light = 1
+  let frameCount = 0
+  const layer = document.createElement('canvas')
+  layer.width = CW
+  layer.height = CH
+  const lctx = layer.getContext('2d')!
+  const probe = document.createElement('canvas')
+  probe.width = probe.height = 16
+  const pctx = probe.getContext('2d', { willReadFrequently: true })!
   let stream: MediaStream | null = null
   let raf = 0
   let lastVideoTime = -1
@@ -162,97 +181,91 @@ export function mountFitting(root: HTMLElement) {
   // ---- drawing ----------------------------------------------------------------
   const visibleAll = (p: Pose, ids: number[]) => ids.every((i) => p[i] && p[i].v > 0.5)
 
+  /** The part of the source shown on the stage: zoomed onto the person for photos, cover for the camera. */
+  function frameFor(sw: number, sh: number, p: Pose | null): Rect {
+    const s = Math.max(CW / sw, CH / sh)
+    const cover = { w: CW / s, h: CH / s, x: (sw - CW / s) / 2, y: (sh - CH / s) / 2 }
+    if (!p || source === 'camera') return cover
+    const X = (i: number) => p[i].x * sw
+    const Y = (i: number) => p[i].y * sh
+    const shY = (Y(11) + Y(12)) / 2
+    const hipY = (Y(23) + Y(24)) / 2
+    const torso = Math.max(hipY - shY, 1)
+    const noseY = p[0].v > 0.3 ? Y(0) : shY - torso * 0.35
+    const top = noseY - (shY - noseY) * 0.9
+    const bottom = visibleAll(p, [27, 28]) ? Math.max(Y(27), Y(28)) + torso * 0.12 : hipY + torso * 1.1
+    const cx = (X(11) + X(12) + X(23) + X(24)) / 4
+    const h = Math.max((bottom - top) * 1.08, Math.min(sh, 360))
+    if (h >= cover.h) return { ...cover, x: clamp(cx - cover.w / 2, 0, sw - cover.w) }
+    const w = (h * CW) / CH
+    return { w, h, x: clamp(cx - w / 2, 0, sw - w), y: clamp((top + bottom) / 2 - h / 2, 0, sh - h) }
+  }
+
+  /** How bright the picture is, so the garment can be lit to match (studio cut-outs read too bright in dim rooms). */
+  function measureLight() {
+    pctx.drawImage(canvas, 0, 0, 16, 16)
+    const d = pctx.getImageData(0, 0, 16, 16).data
+    let sum = 0
+    for (let i = 0; i < d.length; i += 4) sum += (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255
+    light = clamp(0.55 + 0.6 * (sum / 256), 0.74, 1.04)
+  }
+
   function draw() {
     const src: HTMLVideoElement | HTMLImageElement | null = source === 'camera' ? video : still
     ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.filter = 'none'
     ctx.fillStyle = '#d9d5cc'
     ctx.fillRect(0, 0, CW, CH)
     if (!src) return
     const sw = src instanceof HTMLVideoElement ? src.videoWidth : src.naturalWidth
     const sh = src instanceof HTMLVideoElement ? src.videoHeight : src.naturalHeight
     if (!sw || !sh) return
-    const s = Math.max(CW / sw, CH / sh)
-    const dx = (CW - sw * s) / 2
-    const dy = (CH - sh * s) / 2
+    const p = smooth
+    const fr = frameFor(sw, sh, p)
+    const k = CW / fr.w
     const mirror = source === 'camera'
     if (mirror) ctx.setTransform(-1, 0, 0, 1, CW, 0)
-    ctx.drawImage(src, dx, dy, sw * s, sh * s)
+    ctx.drawImage(src, fr.x, fr.y, fr.w, fr.h, 0, 0, CW, CH)
     ctx.setTransform(1, 0, 0, 1, 0, 0)
+    if (source !== 'camera' || frameCount % 15 === 0) measureLight()
 
-    const p = smooth
     if (!p) return
-    const P = (i: number) => {
-      const x = dx + p[i].x * sw * s
-      return { x: mirror ? CW - x : x, y: dy + p[i].y * sh * s }
-    }
     const img = garments.get(piece.slug)
     if (!img) return
-    drawGarment(img, piece, P, p)
-  }
-
-  function drawGarment(img: HTMLImageElement, g: Piece, P: (i: number) => { x: number; y: number }, p: Pose) {
-    const W = img.naturalWidth
-    const H = img.naturalHeight
-    const gL = { x: g.anchor.l * W, y: g.anchor.y * H }
-    const gR = { x: g.anchor.r * W, y: g.anchor.y * H }
-    const gw = gR.x - gL.x
-    const bottom = g.kind === 'bottom'
-
-    // Garment left (the wearer's right) goes to landmark 12 or 24. In the mirrored camera view
-    // that lands on the other side, which flips the garment exactly as a mirror would.
-    const tL = P(bottom ? 24 : 12)
-    const tR = P(bottom ? 23 : 11)
-    const span = Math.hypot(tR.x - tL.x, tR.y - tL.y)
-    if (span < 8) return
-
-    const base = bottom ? 1.75 : g.kind === 'dress' ? 1.3 : 1.32
-    const tune = TUNE[g.slug] ?? {}
-    const fit = base * fitMul * (tune.s ?? 1)
-    const ex = { x: ((tR.x - tL.x) * fit) / gw, y: ((tR.y - tL.y) * fit) / gw }
-    const sx = Math.hypot(ex.x, ex.y)
-
-    // Down the body: shoulders toward hips, or hips toward ankles.
-    const mid = { x: (tL.x + tR.x) / 2, y: (tL.y + tR.y) / 2 }
-    const lowIds = bottom ? [27, 28] : [23, 24]
-    let down: { x: number; y: number }
-    let length = 0
-    if (visibleAll(p, lowIds) || !bottom) {
-      const a = P(lowIds[0])
-      const b = P(lowIds[1])
-      const low = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
-      length = Math.hypot(low.x - mid.x, low.y - mid.y)
-      down = { x: (low.x - mid.x) / length, y: (low.y - mid.y) / length }
-    } else {
-      const nx = -(tR.y - tL.y) / span
-      const ny = (tR.x - tL.x) / span
-      down = ny >= 0 ? { x: nx, y: ny } : { x: -nx, y: -ny }
+    const P = (i: number): V => {
+      const x = (p[i].x * sw - fr.x) * k
+      return { x: mirror ? CW - x : x, y: (p[i].y * sh - fr.y) * k }
     }
-
-    let sy = sx
-    const lift = bottom ? span * 0.42 : span * 0.12 // waistband sits above the hip joints; seams above the shoulder joints
-    if (bottom && length > 0) {
-      const hem = (1 - g.anchor.y) * H
-      sy = ((length + lift) * 1.04) / hem
+    const widths = {
+      shoulder: meas.shoulder ? meas.shoulder * sw * k : undefined,
+      hip: meas.hip ? meas.hip * sw * k : undefined,
     }
-    const ey = { x: down.x * sy, y: down.y * sy }
-    const shift = (tune.dy ?? 0) * span - lift
-    const target = { x: mid.x + down.x * shift, y: mid.y + down.y * shift }
-    const gc = { x: (gL.x + gR.x) / 2, y: gL.y }
-    const e = target.x - ex.x * gc.x - ey.x * gc.y
-    const f = target.y - ex.y * gc.x - ey.y * gc.y
-
+    const cp = controlPoints(piece, img.naturalWidth, img.naturalHeight, P, (ids) => visibleAll(p, ids), widths, fitMul)
+    if (!cp) return
+    const map = thinPlate(cp.src, cp.dst, Math.max(img.naturalWidth, img.naturalHeight))
+    if (!map) return
+    lctx.setTransform(1, 0, 0, 1, 0, 0)
+    lctx.clearRect(0, 0, CW, CH)
+    drawWarped(lctx, img, map)
     ctx.save()
     ctx.shadowColor = 'rgba(30, 10, 10, 0.28)'
     ctx.shadowBlur = 18
     ctx.shadowOffsetY = 6
-    ctx.setTransform(ex.x, ex.y, ey.x, ey.y, e, f)
-    ctx.drawImage(img, 0, 0, W, H)
+    ctx.filter = light < 0.99 ? `brightness(${light.toFixed(3)})` : 'none'
+    ctx.drawImage(layer, 0, 0)
     ctx.restore()
   }
 
   // ---- smoothing --------------------------------------------------------------
-  function ingest(next: Pose | null, alpha: number) {
-
+  function ingest(next: Pose | null, alpha: number, m?: Measures) {
+    if (m) {
+      for (const key of ['shoulder', 'hip'] as const) {
+        const v = m[key]
+        if (v === undefined) continue
+        const old = meas[key]
+        meas[key] = old === undefined || alpha >= 1 ? v : old + (v - old) * 0.2
+      }
+    }
     if (!next) return
     if (!smooth || alpha >= 1) {
       smooth = structuredClone(next)
@@ -281,16 +294,114 @@ export function mountFitting(root: HTMLElement) {
     video.srcObject = null
   }
 
+  // ---- finding the person in a photo -----------------------------------------------
+  const cropCanvas = document.createElement('canvas')
+  const cropCtx = cropCanvas.getContext('2d')!
+
+  /** Runs the landmarker on a region of the image; landmarks and widths come back in whole-image fractions. */
+  function detectIn(lm: PoseLandmarker, img: HTMLImageElement, r: Rect): { pose: Pose; widths: Measures; score: number } | null {
+    const sw = img.naturalWidth
+    const sh = img.naturalHeight
+    const scale = Math.min(1, 720 / Math.max(r.w, r.h))
+    cropCanvas.width = Math.round(r.w * scale)
+    cropCanvas.height = Math.round(r.h * scale)
+    cropCtx.drawImage(img, r.x, r.y, r.w, r.h, 0, 0, cropCanvas.width, cropCanvas.height)
+    const res = lm.detect(cropCanvas)
+    const local = toPose(res.landmarks[0])
+    if (!local) {
+      res.close()
+      return null
+    }
+    const w = measure(res, local)
+    res.close()
+    const pose: Pose = {}
+    for (const i of USED) pose[i] = { x: (r.x + local[i].x * r.w) / sw, y: (r.y + local[i].y * r.h) / sh, v: local[i].v }
+    const widths: Measures = {
+      shoulder: w.shoulder !== undefined ? (w.shoulder * r.w) / sw : undefined,
+      hip: w.hip !== undefined ? (w.hip * r.w) / sw : undefined,
+    }
+    const score = [11, 12, 23, 24].reduce((a, i) => a + local[i].v, 0) / 4
+    return { pose, widths, score }
+  }
+
+  /** An upright, front-facing torso: shoulders above hips, not tipped over, plausibly proportioned. */
+  const plausible = (p: Pose, sw: number, sh: number) => {
+    const shX = ((p[11].x + p[12].x) / 2) * sw
+    const shY = ((p[11].y + p[12].y) / 2) * sh
+    const hipX = ((p[23].x + p[24].x) / 2) * sw
+    const hipY = ((p[23].y + p[24].y) / 2) * sh
+    const torso = Math.hypot(hipX - shX, hipY - shY)
+    const span = Math.hypot((p[11].x - p[12].x) * sw, (p[11].y - p[12].y) * sh)
+    const upright = (hipY - shY) / (torso || 1)
+    const headOk = p[0].v < 0.5 || p[0].y * sh < shY
+    return torso > 0 && upright > 0.85 && span / torso > 0.45 && span / torso < 1.25 && headOk
+  }
+
+  /** Height of the person as a fraction of the image height. */
+  const personHeight = (p: Pose) => {
+    const bottom = visibleAll(p, [27, 28]) ? Math.max(p[27].y, p[28].y) : (p[23].y + p[24].y) / 2 + 0.3
+    return bottom - Math.min(p[0].y, p[11].y, p[12].y) + 0.08
+  }
+
+  /**
+   * Whole image first. If nobody is found, or the person is small, search overlapping crops,
+   * keep the best, then look again on a tight crop around them for precise joints and widths.
+   */
+  async function findPerson(img: HTMLImageElement) {
+    const lm = await getLandmarker('IMAGE')
+    const sw = img.naturalWidth
+    const sh = img.naturalHeight
+    const whole: Rect = { x: 0, y: 0, w: sw, h: sh }
+    let best = detectIn(lm, img, whole)
+    if (best && !plausible(best.pose, sw, sh)) best = null
+    if (best && best.score > 0.6 && personHeight(best.pose) > 0.45) return best
+
+    if (!best || best.score < 0.6) {
+      say('Looking for you in the photo…')
+      await new Promise((r) => setTimeout(r, 0))
+      for (const f of [0.75, 0.5]) {
+        const h = sh * f
+        const w = Math.min(sw, (h * 3) / 4)
+        for (let y = 0; y + h <= sh + 1; y += h / 2) {
+          for (let x = 0; x + w <= sw + 1; x += w / 2) {
+            const hit = detectIn(lm, img, { x, y, w, h })
+            if (hit && plausible(hit.pose, sw, sh) && (!best || hit.score > best.score)) best = hit
+          }
+        }
+        if (best && best.score > 0.75) break
+      }
+    }
+    // a weak, partial pose (seated, cropped, turned away) fits worse than no fit at all
+    if (!best || best.score < 0.65) return null
+
+    // refine on a tight crop around the person
+    const p = best.pose
+    const xs = [11, 12, 23, 24, 27, 28].filter((i) => p[i].v > 0.3).map((i) => p[i].x * sw)
+    const top = Math.min(p[0].y, p[11].y) * sh
+    const bottom = (visibleAll(p, [27, 28]) ? Math.max(p[27].y, p[28].y) : Math.max(p[23].y, p[24].y) + 0.25) * sh
+    const h = Math.min(sh, (bottom - top) * 1.45)
+    const w = Math.min(sw, Math.max(h * 0.75, (Math.max(...xs) - Math.min(...xs)) * 1.6))
+    const cx = xs.reduce((a, v) => a + v, 0) / xs.length
+    const r: Rect = {
+      x: clamp(cx - w / 2, 0, sw - w),
+      y: clamp((top + bottom) / 2 - h / 2, 0, sh - h),
+      w,
+      h,
+    }
+    const refined = r.w < sw * 0.9 || r.h < sh * 0.9 ? detectIn(lm, img, r) : null
+    return refined && plausible(refined.pose, sw, sh) && refined.score >= best.score * 0.9 ? refined : best
+  }
+
   async function detectStill(img: HTMLImageElement) {
     say('Finding your shoulders and hips…')
     try {
-      const lm = await getLandmarker('IMAGE')
-      const res = lm.detect(img)
-      const next = toPose(res.landmarks[0])
-      ingest(next, 1)
-      if (!next || !visibleAll(next, [11, 12])) {
+      const hit = await findPerson(img)
+      const next = hit?.pose ?? null
+      meas = {}
+      ingest(next, 1, hit?.widths)
+      if (!next || !visibleAll(next, [11, 12, 23, 24])) {
         smooth = null
-        say("We couldn't find a person facing the camera in that photo. Try a full-length photo, standing straight.", 'error')
+        say("We couldn't find a person standing and facing the camera in that photo. Try one where your shoulders and hips are in view, standing straight.", 'error')
       } else if (piece.kind !== 'top' && !visibleAll(next, [27, 28])) {
         say('For trousers and dresses, a photo that shows you down to your ankles fits best.')
       } else say('')
@@ -305,10 +416,11 @@ export function mountFitting(root: HTMLElement) {
     stopCamera()
     setSource('sample')
     still = await loadImage(asset('img/sample-model.webp'))
-    if (SAMPLE_POSE) {
+    if (SAMPLE) {
       const p: Pose = {}
-      for (const i of USED) p[i] = { x: SAMPLE_POSE[i][0], y: SAMPLE_POSE[i][1], v: 1 }
-      ingest(p, 1)
+      for (const i of USED) p[i] = { x: SAMPLE.pose[i][0], y: SAMPLE.pose[i][1], v: 1 }
+      meas = {}
+      ingest(p, 1, SAMPLE.widths)
       say('')
       draw()
     } else {
@@ -328,6 +440,7 @@ export function mountFitting(root: HTMLElement) {
       return
     }
     smooth = null
+    meas = {}
     draw()
     await detectStill(still)
   }
@@ -340,6 +453,7 @@ export function mountFitting(root: HTMLElement) {
     stopCamera()
     setSource('camera')
     smooth = null
+    meas = {}
     say('Opening your camera…')
     try {
       stream = await navigator.mediaDevices.getUserMedia({
@@ -376,8 +490,9 @@ export function mountFitting(root: HTMLElement) {
         lastVideoTime = video.currentTime
         const res = lm.detectForVideo(video, performance.now())
         const next = toPose(res.landmarks[0])
+        frameCount++
         if (next && visibleAll(next, [11, 12, 23, 24])) {
-          ingest(next, 0.45)
+          ingest(next, 0.45, frameCount % 6 === 0 ? measure(res, next) : undefined)
           if (!hinted) {
             say('')
             hinted = true
@@ -385,6 +500,7 @@ export function mountFitting(root: HTMLElement) {
         } else if (!next) {
           smooth = null
         }
+        res.close()
       }
       draw()
       raf = requestAnimationFrame(loop)
@@ -433,6 +549,20 @@ export function mountFitting(root: HTMLElement) {
       say('Camera turned off while you were away. Tap "Use my camera" to start it again.')
     }
   })
+
+  // Development only: measure the sample photo to refresh SAMPLE above.
+  if (import.meta.env.DEV) {
+    ;(window as unknown as Record<string, unknown>).__measureSample = async () => {
+      const img = await loadImage(asset('img/sample-model.webp'))
+      const lm = await getLandmarker('IMAGE')
+      const res = lm.detect(img)
+      const p = toPose(res.landmarks[0])!
+      const widths = measure(res, p)
+      res.close()
+      const pose = Object.fromEntries(USED.map((i) => [i, [+p[i].x.toFixed(4), +p[i].y.toFixed(4)]]))
+      return JSON.stringify({ pose, widths: { shoulder: +widths.shoulder!.toFixed(4), hip: +widths.hip!.toFixed(4) } })
+    }
+  }
 
   select(piece.slug)
   useSample()

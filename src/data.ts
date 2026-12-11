@@ -1,4 +1,5 @@
 import manifest from './garments.json'
+import type { Keys } from './fit-engine'
 
 /** Public files are served relative to the page, so the site works from any folder. */
 export const asset = (path: string) => `${import.meta.env.BASE_URL}${path}`
@@ -36,13 +37,15 @@ export interface Piece {
   h: number
   /** Shoulder line for tops and dresses, waistband for trousers. Fractions of the cut-out. */
   anchor: Anchor
+  /** Points the fitting room pins to a body (scripts/garment-keys.mjs). */
+  keys: Keys
 }
 
 const P = (slug: string) => `${STORE}/${slug}`
 
 // Names, prices and links from the Tokopedia store on 12 December 2026.
 // Descriptions are drawn from the brand's own product photos.
-const catalogue: Omit<Piece, 'kind' | 'colour' | 'ground' | 'on' | 'w' | 'h' | 'anchor'>[] = [
+const catalogue: Omit<Piece, 'kind' | 'colour' | 'ground' | 'on' | 'w' | 'h' | 'anchor' | 'keys'>[] = [
   {
     slug: 'london', place: 'London', name: 'Tailored Jacket', line: 'City', price: 769000, colourName: 'cocoa',
     blurb: 'A rounded Peter Pan collar, knotted frog buttons down the front and piped cuffs that flare a little.',
@@ -136,8 +139,8 @@ function groundFor(colour: string): { ground: string; on: string } {
   return { ground: hex(g), on: contrast(g, INK) > contrast(g, PAPER) ? hex(INK) : hex(PAPER) }
 }
 
-type Entry = { type: string; w: number; h: number; colour: string; anchors: Record<string, { y: number; l?: number; r?: number }> }
-const m = manifest as Record<string, Entry>
+type Entry = { type: string; w: number; h: number; colour: string; anchors: Record<string, { y: number; l?: number; r?: number }>; keys: Keys }
+const m = manifest as unknown as Record<string, Entry>
 
 export const pieces: Piece[] = catalogue.map((c) => {
   const e = m[c.slug]
@@ -150,6 +153,7 @@ export const pieces: Piece[] = catalogue.map((c) => {
     w: e.w,
     h: e.h,
     anchor: { y: a.y, l: a.l ?? 0.2, r: a.r ?? 0.8 },
+    keys: e.keys,
   }
 })
 

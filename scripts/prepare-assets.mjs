@@ -9,6 +9,7 @@
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import sharp from 'sharp'
+import { garmentKeys } from './garment-keys.mjs'
 
 const OUT = 'public'
 const dirs = ['garments', 'img', 'photos']
@@ -94,7 +95,7 @@ for (const [slug, type] of Object.entries(garments)) {
   await sharp(tmp).webp({ quality: 84, alphaQuality: 90 }).toFile(join(OUT, 'garments', `${slug}.webp`))
   await sharp(tmp).resize({ height: 560 }).webp({ quality: 80, alphaQuality: 90 }).toFile(join(OUT, 'garments', `${slug}-line.webp`))
   await sharp(tmp).resize({ height: 220 }).webp({ quality: 78, alphaQuality: 90 }).toFile(join(OUT, 'garments', `${slug}-thumb.webp`))
-  manifest[slug] = { type, w: W, h: H, colour: await swatch(tmp), anchors }
+  manifest[slug] = { type, w: W, h: H, colour: await swatch(tmp), anchors, keys: await garmentKeys(tmp, type, slug) }
   const { unlinkSync } = await import('node:fs')
   unlinkSync(tmp)
   console.log(slug.padEnd(8), type.padEnd(6), `${W}x${H}`, manifest[slug].colour, JSON.stringify(anchors))

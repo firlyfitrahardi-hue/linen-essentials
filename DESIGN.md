@@ -47,14 +47,25 @@ scroll scrub, transitions become instant, and the colour changes stay.
   panel.
 - **Piece panel**: a native `<dialog>` drenched in the piece colour, with name, price (and the struck
   price when discounted), description, Try it on, Buy on Tokopedia, and the brand's photo.
-- **Fitting room** (`src/fitting.ts`):
-  - MediaPipe Pose Landmarker (lite model) on camera, photo or the sample model.
-  - The garment is mapped with one affine transform. Tops and dresses use shoulders 11/12 toward hips
-    23/24. Trousers use hips 23/24, with their length set by the ankles 27/28.
+- **Fitting room** (`src/fitting.ts`, `src/fit-engine.ts`): auto-fit, no per-piece hand tuning.
+  - **Garment keypoints** come from each cut-out's alpha at build time (`scripts/garment-keys.mjs`, into
+    `garments.json`): shoulder seams (where the top edge turns into the sleeve), hem corners, cuffs, the
+    waistband and the leg hems. The Maui halter is pinned across the bust instead of at the neck strap.
+  - **Body measurement**: MediaPipe Pose Landmarker (lite) gives 13 joints plus a segmentation mask. The
+    silhouette's real width is read off the mask on the shoulder and hip rows, so a broad or narrow
+    person gets a matching garment width (clamped to sane multiples of the joint span).
+  - **Warp**: the garment keypoints are pinned to body targets (seams to shoulders, cuffs along the
+    arm at the sleeve's own length, elbows, waistband above the hip joints, leg hems to the ankles,
+    knees). A thin-plate spline through those pins is drawn as a 14×18 triangle mesh, so sleeves follow
+    the arms and trouser legs follow the stance.
+  - **Photos**: the whole image is searched first. If nobody is found or the person is small, the image
+    is searched in overlapping crops, and the best hit is re-detected on a tight crop for precise joints.
+    Poses that are not an upright, front-facing torso (seated, tipped, upside down) are rejected with a
+    message instead of fitted badly. The stage auto-frames to the person (head to ankles, 3:4).
+  - **Light**: garment brightness follows the picture's luminance, so studio cut-outs don't glow in dim
+    rooms.
   - The camera view is mirrored, and the garment mirrors with it.
-  - Per-piece `TUNE` values correct cuts where the automatic shoulder line is wrong: halter, wrap collar,
-    wide sleeves.
-  - The sample model's landmarks are baked in, so the first view costs nothing.
+  - The sample model's joints and silhouette widths are baked in, so the first view costs nothing.
   - The runtime (about 4 MB compressed) loads only when someone uses their camera or a photo. Nothing is
     uploaded.
   - The camera stops when the section scrolls away or the tab is hidden.
@@ -89,8 +100,11 @@ Checked at 1440×900, 1024×768 and 375×812 in the running dev server and the p
 | Production | Build is 20 MB, of which 15 MB is the MediaPipe wasm, fetched only on use. Relative base, so it runs from any folder |
 
 **Known limits**
-1. The try-on is a 2D overlay: no cloth deformation, and arms do not pass in front of the garment. It
-   is a guide to colour and cut, and the page says so.
+1. The try-on is a warped 2D overlay. It follows arms, legs and body width, but there is no cloth
+   physics, no depth (arms crossing the body stay behind the garment) and no occlusion of the person's
+   own clothes: a flared sleeve underneath can show past a shorter one on top. It is a guide to colour,
+   cut and proportion, and the page says so. Photo detection takes about 0.5–1 s, or about 2 s when
+   it has to search crops.
 2. The live camera loop could not be exercised here (the preview browser blocks cameras). The photo path
    was verified end to end with a brand photo, and the declined-camera path was verified. Test the camera
    on a phone over HTTPS before showing the brand.
