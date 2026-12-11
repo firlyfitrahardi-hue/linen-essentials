@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Linen. essentials · 100% linen. A piece of comfort.</title>
+    <meta name="description" content="Clothing in 100% linen from Indonesia. Eleven pieces in colour, each named for a place. Try them on in the fitting room and buy on Tokopedia." />
+    <meta name="theme-color" content="#a3141e" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:title" content="Linen. essentials" />
+    <meta property="og:description" content="100% linen. A piece of comfort. Eleven pieces in colour, each named for a place." />
+    <meta property="og:image" content="og.jpg" />
+    <meta property="og:type" content="website" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="site-header" data-over="red">
+      <a class="wordmark" href="#top" aria-label="Linen. essentials, back to the top">Linen essentials</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="#collection">Collection</a>
+        <a href="#linen">Linen</a>
+        <a href="#find">Find us</a>
+      </nav>
+      <a class="header-cta" href="#fitting">Fitting room</a>
+    </header>
+
+    <main id="main">
+      <!-- The line ---------------------------------------------------------------->
+      <section class="hero" id="top" aria-labelledby="hero-title">
+        <canvas class="hero-rope" aria-hidden="true"></canvas>
+        <div class="hero-line" role="group" aria-label="Pieces on the line"></div>
+        <div class="hero-copy">
+          <h1 id="hero-title">100% linen. <span>A piece of comfort.</span></h1>
+          <p class="hero-lede">Eleven pieces in colour, each named for a place. Take one off the line to see it up close, or try it on.</p>
+          <div class="actions">
+            <a class="btn btn-paper" href="#fitting">Try one on</a>
+            <a class="btn btn-line-paper" href="https://www.tokopedia.com/linen-essentials" rel="noopener" target="_blank">Shop on Tokopedia</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Cuci, kering, pakai ------------------------------------------------------->
+      <section class="care" id="care" aria-labelledby="care-title">
+        <div class="care-head">
+          <h2 class="title" id="care-title"><span lang="id">Cuci</span> – <span lang="id">kering</span> – <span lang="id">pakai</span></h2>
+          <p class="care-intro">Wash, dry, wear. Linen asks for very little, and it gets better for it.</p>
+        </div>
+        <ol class="care-steps">
+          <li>
+            <h3><span lang="id">Cuci</span> <span class="gloss">wash</span></h3>
+            <p>Cool water, a gentle cycle, colours together. Linen comes out of every wash a little softer than it went in.</p>
+          </li>
+          <li>
+            <h3><span lang="id">Kering</span> <span class="gloss">dry</span></h3>
+            <p>Peg it on the line in the shade. Linen gives up water quickly, which is exactly what you want in Jakarta.</p>
+          </li>
+          <li>
+            <h3><span lang="id">Pakai</span> <span class="gloss">wear</span></h3>
+            <p>Shake it out and put it on. The soft creases are part of linen. Press it while damp if you want it crisp.</p>
+          </li>
+        </ol>
+        <figure class="care-photo">
+          <img src="/photos/ig-piano.webp" alt="A woman with short hair playing an upright piano in a sleeveless linen top." width="360" height="640" loading="lazy" />
+        </figure>
+      </section>
+
+      <!-- The collection -------------------------------------------------------------->
+      <section class="collection" id="collection" aria-labelledby="collection-title">
+        <div class="collection-head">
+          <h2 class="title" id="collection-title">Eleven places</h2>
+          <p>City pieces for the commute and the weekend, yoga pieces for the mat and after. All of them 100% linen.</p>
+        </div>
+        <div class="collection-body">
+          <div class="collection-lists">
+            <h3 class="list-name">City</h3>
+            <ul class="index" data-index="City"></ul>
+            <h3 class="list-name">Yoga</h3>
+            <ul class="index" data-index="Yoga"></ul>
+            <p class="price-note" data-price-note></p>
+          </div>
+          <figure class="collection-photo" aria-hidden="true">
+            <img data-photo-a alt="" />
+            <img data-photo-b alt="" />
+          </figure>
+        </div>
+      </section>
+
+      <!-- Fitting room ---------------------------------------------------------------->
+      <section class="fitting" id="fitting" aria-labelledby="fitting-title" data-mode="sample">
+        <div class="fit-stage">
+          <canvas data-fit-canvas role="img" aria-label="Preview of the chosen piece on the person in the picture"></canvas>
+          <p class="fit-badge" data-fit-badge>Sample model, AI-generated</p>
+          <p class="fit-status" data-fit-status role="status" aria-live="polite" hidden></p>
+        </div>
+        <div class="fit-panel">
+          <h2 class="title" id="fitting-title">Fitting room</h2>
+          <p class="fit-intro">Choose a piece and see it on you, through your camera or a photo. It all happens on this device: nothing you show it is uploaded or saved.</p>
+
+          <fieldset class="fit-group">
+            <legend>Piece</legend>
+            <div class="fit-pieces" data-fit-pieces></div>
+          </fieldset>
+
+          <div class="fit-group">
+            <p class="fit-label" id="fit-who">Who's trying it on</p>
+            <div class="fit-sources" role="group" aria-labelledby="fit-who">
+              <button type="button" class="chip" data-source="camera" aria-pressed="false">Use my camera</button>
+              <button type="button" class="chip" data-source="photo" aria-pressed="false">Upload a photo</button>
+              <button type="button" class="chip" data-source="sample" aria-pressed="true">Sample model</button>
+            </div>
+            <input type="file" accept="image/*" data-fit-file hidden />
+          </div>
+
+          <div class="fit-group fit-size">
+            <label for="fit-size" class="fit-label">Fit</label>
+            <input id="fit-size" type="range" min="80" max="130" step="1" value="100" data-fit-size />
+            <output for="fit-size" data-fit-size-out>100%</output>
+          </div>
+
+          <div class="actions">
+            <a class="btn btn-ink" data-fit-buy href="https://www.tokopedia.com/linen-essentials" rel="noopener" target="_blank">Buy on Tokopedia</a>
+            <button type="button" class="btn-text" data-fit-save>Save picture</button>
+          </div>
+          <p class="fit-note">A guide to colour and cut, not to size. Each Tokopedia listing has its size chart.</p>
+        </div>
+      </section>
+
+      <!-- 100% linen ------------------------------------------------------------------->
+      <section class="linen" id="linen" aria-labelledby="linen-title">
+        <div class="linen-weave" aria-hidden="true">
+          <img src="/img/linen-macro.webp" alt="" width="1400" height="1400" loading="lazy" data-weave />
+        </div>
+        <div class="linen-copy">
+          <h2 class="title" id="linen-title">100% linen</h2>
+          <p class="linen-lede">Nothing blended in. Every piece is cut from pure linen, so it behaves the way linen should.</p>
+          <dl class="linen-facts">
+            <div>
+              <dt>It breathes</dt>
+              <dd>The fibre lets air through and doesn't cling when you sweat, which is why linen has always been the fabric for hot places.</dd>
+            </div>
+            <div>
+              <dt>It softens</dt>
+              <dd>New linen has a crisp hand. It relaxes with wear and washing, and keeps relaxing for years.</dd>
+            </div>
+            <div>
+              <dt>It creases</dt>
+              <dd>Honestly and quickly. Most people who wear linen stop minding, then start liking it.</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <!-- Worn around town -------------------------------------------------------------->
+      <section class="folks" aria-labelledby="folks-title">
+        <h2 class="title" id="folks-title">Worn around town</h2>
+        <div class="folks-photos">
+          <figure class="f1"><img src="/photos/ig-door.webp" alt="A woman in sunglasses in the London Tailored Jacket, standing at a green door." width="480" height="640" loading="lazy" /></figure>
+          <figure class="f2"><img src="/photos/ig-bench.webp" alt="Sitting on a metal bench in the London jacket and black trousers, adjusting a sandal." width="640" height="480" loading="lazy" /></figure>
+          <figure class="f3"><img src="/photos/ig-yoga.webp" alt="A woman lying back in a round tunnel in a grey linen yoga top, legs in the air." width="480" height="640" loading="lazy" /></figure>
+        </div>
+        <p class="folks-more"><a href="https://www.instagram.com/linen.essentials/" rel="noopener" target="_blank">More on Instagram, @linen.essentials</a></p>
+      </section>
+
+      <!-- The red box ----------------------------------------------------------------->
+      <section class="gift" id="gift" aria-labelledby="gift-title">
+        <div class="gift-photos">
+          <img class="gift-main" src="/photos/ig-box-holiday.webp" alt="A woman laughing as she hugs a stack of red Linen Essentials boxes in front of a Christmas tree." width="511" height="640" loading="lazy" />
+          <img class="gift-card" src="/photos/ig-box-card.webp" alt="An open red box with a linen shirt in tissue and a handwritten card reading Happy Holiday, with love." width="360" height="640" loading="lazy" />
+        </div>
+        <div class="gift-copy">
+          <h2 class="title" id="gift-title">The red box</h2>
+          <p>For the holidays, pieces go out folded in tissue inside our red box, with a handwritten card: <em>Happy Holiday, with love.</em></p>
+          <a class="btn btn-paper" href="https://www.instagram.com/linen.essentials/" rel="noopener" target="_blank">Ask about the Christmas Box</a>
+        </div>
+      </section>
+
+      <!-- Find us --------------------------------------------------------------------->
+      <section class="find" id="find" aria-labelledby="find-title">
+        <h2 class="title" id="find-title">Find us</h2>
+        <div class="find-grid">
+          <div class="popup">
+            <h3>Semasa di Istana Daendels</h3>
+            <p class="popup-when">11–13 December · Booth BN16</p>
+            <p>Gedung A.A. Maramis, Jakarta. See every piece in person, and feel the linen before you buy.</p>
+            <p class="small">Opening hours on <a href="https://www.instagram.com/semasa_di/" rel="noopener" target="_blank">@semasa_di</a>.</p>
+          </div>
+          <ul class="channels">
+            <li><a href="https://www.tokopedia.com/linen-essentials" rel="noopener" target="_blank"><strong>Tokopedia</strong><span>The whole collection. Rated 5.0 from 11 reviews.</span></a></li>
+            <li><a href="https://www.instagram.com/linen.essentials/" rel="noopener" target="_blank"><strong>Instagram</strong><span>@linen.essentials, new pieces first.</span></a></li>
+            <li><a href="https://linktr.ee/Linen.essentials" rel="noopener" target="_blank"><strong>Linktree</strong><span>Every link in one place.</span></a></li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p class="footer-mark">Linen essentials</p>
+      <p>100% linen. A piece of comfort. Based in Indonesia.</p>
+      <p class="provenance">Product and Instagram photographs belong to Linen. essentials. The garment cut-outs on the line and in the fitting room, the linen close-up and the sample model are AI-generated from the brand's product photos, for illustration.</p>
+    </footer>
+
+    <dialog class="piece" data-piece aria-labelledby="piece-title">
+      <div class="piece-inner">
+        <button type="button" class="piece-close" data-piece-close aria-label="Close">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+        </button>
+        <figure class="piece-figure"><img data-piece-cut alt="" /></figure>
+        <div class="piece-info">
+          <h2 id="piece-title" class="piece-place" data-piece-place></h2>
+          <p class="piece-name" data-piece-name></p>
+          <p class="piece-price" data-piece-price></p>
+          <p class="piece-blurb" data-piece-blurb></p>
+          <div class="actions">
+            <button type="button" class="btn btn-on" data-piece-try>Try it on</button>
+            <a class="btn btn-line-on" data-piece-buy rel="noopener" target="_blank">Buy on Tokopedia</a>
+          </div>
+          <figure class="piece-photo">
+            <img data-piece-photo alt="" />
+            <figcaption>On the brand's model, from the Tokopedia listing.</figcaption>
+          </figure>
+          <p class="price-note" data-price-note></p>
+        </div>
+      </div>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
