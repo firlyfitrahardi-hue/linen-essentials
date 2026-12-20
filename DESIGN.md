@@ -54,7 +54,7 @@ scroll scrub, transitions become instant, and the colour changes stay.
 - **Fitting room** (`src/fitting.ts`, `src/fit-engine.ts`): auto-fit, no per-piece hand tuning.
   - **Garment keypoints** come from each cut-out's alpha at build time (`scripts/garment-keys.mjs`, into
     `garments.json`): shoulder seams (where the top edge turns into the sleeve), hem corners, cuffs, the
-    waistband and the leg hems. The Maui halter sports bra has its own pins: the neck strap circles the base of the neck, the armhole bottoms sit at the armpits on the sides of the torso, and the hem stops at the lower ribs.
+    waistband and the leg hems. The Maui halter sports bra has its own pins: the neck strap circles the base of the neck, the armhole bottoms sit at the armpits on the sides of the torso, the bust and midriff sides are pinned straight down the torso (the cut-out bulges like a mannequin; a body does not), and the hem stops at the lower ribs. The strap behind the neck is erased from the fitting-room copy (`maui-fit.webp`): the asset step finds a neck opening closed all round and removes the fabric above it.
   - **Body measurement**: MediaPipe Pose Landmarker (lite) gives 13 joints plus a segmentation mask. The
     silhouette's real width is read off the mask on the shoulder and hip rows, so a broad or narrow
     person gets a matching garment width (clamped to sane multiples of the joint span).

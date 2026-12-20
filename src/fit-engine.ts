@@ -23,6 +23,11 @@ export interface Keys {
   /** a halter's neck strap, outer edges at the top */
   nl?: KP
   nr?: KP
+  /** a halter's sides at the bust and at the midriff */
+  bl?: KP
+  br?: KP
+  ml?: KP
+  mr?: KP
 }
 export interface Garment {
   kind: 'top' | 'bottom' | 'dress'
@@ -199,13 +204,12 @@ function halter(
   const at = (along: number, side: number) => add(shMid, add(mul(down, along), mul(across, side)))
 
   // the torso at the armpits is a little narrower than the shoulders' silhouette
-  const armHalf = shoulderW * 0.36 * fitMul
+  const armHalf = shoulderW * 0.34 * fitMul
   const gA = G(k.sl!)
   const gB = G(k.sr!)
-  const bust = len(sub(gB, gA))
   const hA = G(k.hl!)
   const hB = G(k.hr!)
-  const hemHalf = armHalf * (len(sub(hB, hA)) / bust)
+  const hemHalf = armHalf * 0.92
   const nA = G(k.nl!)
   const nB = G(k.nr!)
   const strapHalf = clamp(span * 0.2, span * 0.15, armHalf * 0.6) * fitMul
@@ -219,6 +223,15 @@ function halter(
     at(torso * 0.66, -hemHalf),
     at(torso * 0.66, hemHalf),
   ]
+  // The cut-out bulges at the bust like a mannequin; a body is nearly straight-sided from the armpit
+  // down, so the bust and midriff sides are pinned onto the torso too, tapering to the hem.
+  const side = (l: KP | undefined, r: KP | undefined, along: number, half: number) => {
+    if (!l || !r) return
+    src.push(G(l), G(r))
+    dst.push(at(along, -half), at(along, half))
+  }
+  side(k.bl, k.br, torso * 0.32, armHalf * 1.03)
+  side(k.ml, k.mr, torso * 0.5, (armHalf + hemHalf) / 2)
   return { src, dst }
 }
 

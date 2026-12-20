@@ -77,6 +77,11 @@ export async function garmentKeys(file, kind, slug) {
     const b = { l: Math.min(...sg.map((v) => v.l)), r: Math.max(...sg.map((v) => v.r)) }
     const hy = H - 1
     const h = runAt(hy - Math.round(H * 0.03), cx)
+    const sides = (l, r, f) => {
+      const y = Math.round(H * f)
+      const sg = segments(y)
+      return { [l]: n(Math.min(...sg.map((v) => v.l)), y), [r]: n(Math.max(...sg.map((v) => v.r)), y) }
+    }
     // the neck strap: its outer edges just under the top
     const ty = collarTop()
     const strap = runAt(ty + Math.round(H * 0.015), cx)
@@ -89,6 +94,9 @@ export async function garmentKeys(file, kind, slug) {
       ct: n(cx, ty),
       nl: n(strap.l, ty),
       nr: n(strap.r, ty),
+      // the sides lower down, so the whole outline can follow the torso: bust and midriff
+      ...sides('bl', 'br', 0.5),
+      ...sides('ml', 'mr', 0.75),
     }
   }
   // shoulder corner: walking out from the neck, the first place the top edge turns steeply down
