@@ -42,20 +42,23 @@ scroll scrub, transitions become instant, and the colour changes stay.
   at ≥1000px, five on tablet, three larger ones bleeding off the edges on phones. Sizing is measured
   against the headline after the rope settles, so no garment reaches the text. Physics pauses offscreen
   and in hidden tabs.
-- **Collection index**: City and Yoga lists. Hovering or focusing a row drenches the section in that
-  piece's ground and shows the brand's product photo. On touch, each row shows its cut-out and opens the
-  panel.
-- **Lookbook** (`lookbook.html`, `src/lookbook.ts`, `src/lookbook.css`): a second page in the manner of a fashion
-  house front page. White ground, one serif (Newsreader) with the brand wordmark kept, small uppercase titles.
-  Full-screen stories are `position: sticky`, so each is covered by the next. The order is hero film (two frames
-  side by side on wide screens, one frame with all four clips on narrow ones), City grid, two stories,
-  Yoga grid, two stories, then a statement. Cards show the cut-out on a plain ground and fade to the worn photo
-  on hover, or swipe to it on touch. The pictures are placeholders from Instagram and Tokopedia (480–1080 px,
-  some with text burned in). They want replacing with studio shots on one ground and clean editorial pictures.
-- **Care film** (`src/film.ts`): the four clips play in turn in the care section's arch, crossfading
-  between two video elements. Nothing loads until the section is near (about 3.6 MB in all). It pauses
-  offscreen and in hidden tabs, and has a pause button. With reduced motion it shows the first frame
-  until someone presses play.
+- **Page order**: film, the line, City grid, two stories (the green door; cuci, kering, pakai), Yoga
+  grid, a story (on the mat), fitting room, 100% linen, a story (wrapped in red), find us. The editorial
+  parts come from a fashion house front page: white ground, a serif (Newsreader) for their captions and
+  names, small uppercase titles. Styles in `src/editorial.css`.
+- **Stories**: full-screen and `position: sticky`, so each is covered by the next section as it scrolls
+  up. Every other section in `main` is drawn over them (relative, with a ground). The header is
+  transparent with paper text over the film, the line and the stories (`data-dark`), flax over the rest;
+  it reads whichever section is on top under it.
+- **Film** (`src/film.ts`): the first story. Two frames side by side on wide screens (London and Berlin,
+  Venice and Seoul), one frame with all four clips on narrow ones; each frame crossfades between two video
+  elements and shares one pause button. Nothing loads until it is near (about 3.6 MB in all); it pauses
+  offscreen and in hidden tabs; with reduced motion it shows the first frame until someone presses play.
+- **Shop grids**: the cut-out on a plain ground, fading to the worn photo on hover or swiped to on touch.
+  A card opens the piece panel.
+- **Placeholders**: the story pictures come from Instagram and Tokopedia (480–1080 px, some with text
+  burned in), and the clips carry product text. They want replacing with studio shots on one ground and
+  clean editorial pictures.
 - **Piece panel**: a native `<dialog>` drenched in the piece colour, with name, price (and the struck
   price when discounted), description, Try it on, Buy on Tokopedia, and the brand's photo.
 - **Fitting room** (`src/fitting.ts`, `src/fit-engine.ts`): auto-fit, no per-piece hand tuning.

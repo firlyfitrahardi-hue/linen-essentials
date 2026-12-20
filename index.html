@@ -19,17 +19,38 @@
     <header class="site-header" data-over="red">
       <a class="wordmark" href="#top" aria-label="Linen. essentials, back to the top">Linen essentials</a>
       <nav class="site-nav" aria-label="Main">
-        <a href="#collection">Collection</a>
+        <a href="#city">Collection</a>
         <a href="#linen">Linen</a>
         <a href="#find">Find us</a>
-        <a href="lookbook.html">Lookbook</a>
       </nav>
       <a class="header-cta" href="#fitting">Fitting room</a>
     </header>
 
     <main id="main">
+      <!-- The film ------------------------------------------------------------------>
+      <section class="lb-story lb-hero" id="top" data-dark aria-labelledby="film-title">
+        <div class="lb-media">
+          <div class="lb-film" data-hero-film role="img" aria-label="Short clips of the London jacket and the Berlin jacket worn outdoors.">
+            <video class="is-front" muted playsinline preload="none"></video>
+            <video muted playsinline preload="none"></video>
+          </div>
+          <div class="lb-film lb-wide" data-hero-film role="img" aria-label="Short clips of the Venice dress and the Seoul shirt worn outdoors.">
+            <video class="is-front" muted playsinline preload="none"></video>
+            <video muted playsinline preload="none"></video>
+          </div>
+        </div>
+        <div class="lb-caption lb-caption-center">
+          <h2 id="film-title" class="lb-title">Four places, one fabric</h2>
+          <p>London, Berlin, Venice and Seoul, out in the city. Every piece is 100% linen, cut close where it matters and loose everywhere else.</p>
+          <a class="lb-cta" href="#city">Shop the collection</a>
+        </div>
+        <button class="lb-toggle" type="button" data-film-toggle aria-pressed="false" aria-label="Pause the film">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z" /><path class="i-play" d="M5 3l8 5-8 5z" /></svg>
+        </button>
+      </section>
+
       <!-- The line ---------------------------------------------------------------->
-      <section class="hero" id="top" aria-labelledby="hero-title">
+      <section class="hero" data-dark aria-labelledby="hero-title">
         <canvas class="hero-rope" aria-hidden="true"></canvas>
         <div class="hero-line" role="group" aria-label="Pieces on the line"></div>
         <div class="hero-copy">
@@ -42,55 +63,50 @@
         </div>
       </section>
 
-      <!-- Cuci, kering, pakai ------------------------------------------------------->
-      <section class="care" id="care" aria-labelledby="care-title">
-        <div class="care-head">
-          <h2 class="title" id="care-title"><span lang="id">Cuci</span> – <span lang="id">kering</span> – <span lang="id">pakai</span></h2>
-          <p class="care-intro">Wash, dry, wear. Linen asks for very little, and it gets better for it.</p>
-        </div>
-        <ol class="care-steps">
-          <li>
-            <h3><span lang="id">Cuci</span> <span class="gloss">wash</span></h3>
-            <p>Cool water, a gentle cycle, colours together. Linen comes out of every wash a little softer than it went in.</p>
-          </li>
-          <li>
-            <h3><span lang="id">Kering</span> <span class="gloss">dry</span></h3>
-            <p>Peg it on the line in the shade. Linen gives up water quickly, which is exactly what you want in Jakarta.</p>
-          </li>
-          <li>
-            <h3><span lang="id">Pakai</span> <span class="gloss">wear</span></h3>
-            <p>Shake it out and put it on. The soft creases are part of linen. Press it while damp if you want it crisp.</p>
-          </li>
-        </ol>
-        <figure class="care-photo care-film" data-film>
-          <div class="care-film-frame" role="img" aria-label="A short film of the collection worn outdoors: the Venice dress, the Seoul shirt, the Berlin jacket and the London jacket.">
-            <video class="is-front" muted playsinline preload="none" width="360" height="480"></video>
-            <video muted playsinline preload="none" width="360" height="480"></video>
-          </div>
-          <button class="care-film-toggle" type="button" data-film-toggle aria-pressed="false" aria-label="Pause the film">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z" /><path class="i-play" d="M5 3l8 5-8 5z" /></svg>
-          </button>
-        </figure>
+      <!-- The collection -------------------------------------------------------------->
+      <section class="lb-shop" id="city" aria-labelledby="city-title">
+        <h2 id="city-title" class="lb-title">City line</h2>
+        <ul class="lb-grid" data-grid="City"></ul>
       </section>
 
-      <!-- The collection -------------------------------------------------------------->
-      <section class="collection" id="collection" aria-labelledby="collection-title">
-        <div class="collection-head">
-          <h2 class="title" id="collection-title">Eleven places</h2>
-          <p>City pieces for the commute and the weekend, yoga pieces for the mat and after. All of them 100% linen.</p>
+      <section class="lb-story" data-dark aria-labelledby="door-title">
+        <div class="lb-media">
+          <img src="/photos/ig-door.webp" alt="A woman in sunglasses in the London Tailored Jacket, standing at a green door." loading="lazy" />
+          <img class="lb-wide" src="/photos/ig-london.webp" alt="Close on the London jacket: round collar, frog buttons, piped cuffs." loading="lazy" />
         </div>
-        <div class="collection-body">
-          <div class="collection-lists">
-            <h3 class="list-name">City</h3>
-            <ul class="index" data-index="City"></ul>
-            <h3 class="list-name">Yoga</h3>
-            <ul class="index" data-index="Yoga"></ul>
-            <p class="price-note" data-price-note></p>
-          </div>
-          <figure class="collection-photo" aria-hidden="true">
-            <img data-photo-a alt="" />
-            <img data-photo-b alt="" />
-          </figure>
+        <div class="lb-caption">
+          <h2 id="door-title" class="lb-title">The green door</h2>
+          <p>The London jacket out for the afternoon: a Peter Pan collar, knotted frog buttons and cuffs piped in cream.</p>
+          <a class="lb-cta" href="#card-london">Shop the London</a>
+        </div>
+      </section>
+
+      <section class="lb-story" data-dark aria-labelledby="care-title">
+        <div class="lb-media">
+          <img src="/photos/ig-bench.webp" alt="Sitting on a metal bench in the London jacket and black trousers, adjusting a sandal." loading="lazy" />
+          <img class="lb-wide" src="/photos/ig-stack.webp" alt="A stack of folded linen in red, cream, blue and butter yellow." loading="lazy" />
+        </div>
+        <div class="lb-caption">
+          <h2 id="care-title" class="lb-title">Cuci, kering, pakai</h2>
+          <p>Wash, dry, wear. Cool water and a gentle cycle, then the line in the shade. Linen asks for very little, and it softens every time.</p>
+        </div>
+      </section>
+
+      <section class="lb-shop" id="yoga" aria-labelledby="yoga-title">
+        <h2 id="yoga-title" class="lb-title">Yoga line</h2>
+        <ul class="lb-grid" data-grid="Yoga"></ul>
+        <p class="price-note lb-price-note" data-price-note></p>
+      </section>
+
+      <section class="lb-story" data-dark aria-labelledby="mat-title">
+        <div class="lb-media">
+          <img src="/photos/ig-yoga.webp" alt="A woman lying back in a round terracotta niche in a grey linen yoga top, legs in the air." loading="lazy" />
+          <img class="lb-wide" src="/photos/maui.webp" alt="The Maui yoga top in magenta, worn by the brand's model." loading="lazy" />
+        </div>
+        <div class="lb-caption">
+          <h2 id="mat-title" class="lb-title">On the mat, and off it</h2>
+          <p>Linen breathes in a hot room and still looks right at lunch afterwards. The yoga line is cut for both.</p>
+          <a class="lb-cta" href="#yoga">Shop the yoga line</a>
         </div>
       </section>
 
@@ -170,27 +186,16 @@
         </div>
       </section>
 
-      <!-- Worn around town -------------------------------------------------------------->
-      <section class="folks" aria-labelledby="folks-title">
-        <h2 class="title" id="folks-title">Worn around town</h2>
-        <div class="folks-photos">
-          <figure class="f1"><img src="/photos/ig-door.webp" alt="A woman in sunglasses in the London Tailored Jacket, standing at a green door." width="480" height="640" loading="lazy" /></figure>
-          <figure class="f2"><img src="/photos/ig-bench.webp" alt="Sitting on a metal bench in the London jacket and black trousers, adjusting a sandal." width="640" height="480" loading="lazy" /></figure>
-          <figure class="f3"><img src="/photos/ig-yoga.webp" alt="A woman lying back in a round tunnel in a grey linen yoga top, legs in the air." width="480" height="640" loading="lazy" /></figure>
-        </div>
-        <p class="folks-more"><a href="https://www.instagram.com/linen.essentials/" rel="noopener" target="_blank">More on Instagram, @linen.essentials</a></p>
-      </section>
-
       <!-- The red box ----------------------------------------------------------------->
-      <section class="gift" id="gift" aria-labelledby="gift-title">
-        <div class="gift-photos">
-          <img class="gift-main" src="/photos/ig-box-holiday.webp" alt="A woman laughing as she hugs a stack of red Linen Essentials boxes in front of a Christmas tree." width="511" height="640" loading="lazy" />
-          <img class="gift-card" src="/photos/ig-box-card.webp" alt="An open red box with a linen shirt in tissue and a handwritten card reading Happy Holiday, with love." width="360" height="640" loading="lazy" />
+      <section class="lb-story" data-dark aria-labelledby="gift-title">
+        <div class="lb-media">
+          <img src="/photos/ig-box-holiday.webp" alt="A woman laughing as she hugs a stack of red Linen Essentials boxes in front of a Christmas tree." loading="lazy" />
+          <img class="lb-wide" src="/photos/ig-box-card.webp" alt="An open red box with a linen shirt in tissue and a handwritten card reading Happy Holiday, with love." loading="lazy" />
         </div>
-        <div class="gift-copy">
-          <h2 class="title" id="gift-title">The red box</h2>
+        <div class="lb-caption">
+          <h2 id="gift-title" class="lb-title">Wrapped in red</h2>
           <p>For the holidays, pieces go out folded in tissue inside our red box, with a handwritten card: <em>Happy Holiday, with love.</em></p>
-          <a class="btn btn-paper" href="https://www.instagram.com/linen.essentials/" rel="noopener" target="_blank">Ask about the Christmas Box</a>
+          <a class="lb-cta" href="https://www.instagram.com/linen.essentials/" rel="noopener" target="_blank">Ask about the Christmas Box</a>
         </div>
       </section>
 

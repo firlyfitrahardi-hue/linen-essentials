@@ -1,5 +1,7 @@
 import '@fontsource-variable/archivo/wdth.css'
+import '@fontsource-variable/newsreader'
 import './style.css'
+import './editorial.css'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { PRICE_DATE, asset, bySlug, pieces, rupiah, type Piece } from './data'
@@ -15,8 +17,17 @@ for (const el of document.querySelectorAll('[data-price-note]')) {
   el.textContent = `Prices as listed on Tokopedia on ${PRICE_DATE}. Promotions change them; the listing is always right.`
 }
 
-// ---- care film ----------------------------------------------------------------
-mountFilm($('[data-film]'))
+// ---- the film at the top: two frames side by side on wide screens, one with all four clips on narrow
+{
+  const frames = [...document.querySelectorAll<HTMLElement>('[data-hero-film]')]
+  const toggle = $<HTMLButtonElement>('.lb-hero [data-film-toggle]')
+  if (matchMedia('(min-width: 860px)').matches) {
+    mountFilm(frames[0], { clips: ['london', 'berlin'], button: toggle })
+    mountFilm(frames[1], { clips: ['venice', 'seoul'], button: toggle })
+  } else {
+    mountFilm(frames[0], { clips: ['london', 'venice', 'berlin', 'seoul'], button: toggle })
+  }
+}
 
 // ---- fitting room ---------------------------------------------------------------
 const fitting = mountFitting($('#fitting'))
@@ -81,78 +92,73 @@ mountLine({
   onPick: (p, img) => openPiece(p, img),
 })
 
-// ---- collection index: each row drenches the section in its garment's colour ------
-const collection = $('#collection')
-const photoA = $<HTMLImageElement>('[data-photo-a]')
-const photoB = $<HTMLImageElement>('[data-photo-b]')
-let front = photoA
-let shown = ''
-
-function showPhoto(slug: string) {
-  if (slug === shown) return
-  shown = slug
-  const back = front === photoA ? photoB : photoA
-  back.src = asset(`photos/${slug}.webp`)
-  back.decode().catch(() => undefined).then(() => {
-    if (shown !== slug) return
-    back.classList.add('is-on')
-    front.classList.remove('is-on')
-    front = back
-  })
-}
-
-for (const list of document.querySelectorAll<HTMLElement>('[data-index]')) {
-  const line = list.dataset.index
+// ---- shop grids: the cut-out on a plain ground, the piece worn on hover or a swipe -----
+for (const list of document.querySelectorAll<HTMLElement>('[data-grid]')) {
   list.innerHTML = pieces
-    .filter((p) => p.line === line)
+    .filter((p) => p.line === list.dataset.grid)
     .map(
-      (p) => `<li><button type="button" class="row" data-slug="${p.slug}">
-        <img class="row-thumb" src="${asset(`garments/${p.slug}-thumb.webp`)}" alt="" loading="lazy">
-        <span class="row-place">${p.place}</span>
-        <span class="row-name">${p.name}</span>
-        <span class="row-price">${rupiah(p.price)}</span>
-      </button></li>`,
+      (p) => `<li class="card" id="card-${p.slug}" data-slug="${p.slug}">
+        <div class="card-media">
+          <div class="card-track">
+            <img class="card-cut" src="${asset(`garments/${p.slug}.webp`)}" alt="${p.place} ${p.name} in ${p.colourName}" loading="lazy" />
+            <img src="${asset(`photos/${p.slug}.webp`)}" alt="The ${p.place} worn by the brand's model" loading="lazy" />
+          </div>
+        </div>
+        <span class="card-dots" aria-hidden="true"><i class="is-on"></i><i></i></span>
+        <span class="card-meta">
+          <button type="button" class="card-name">${p.place} ${p.name}</button>
+          <span class="card-price">${p.was ? `<s><span class="sr-only">was </span>${rupiah(p.was)}</s> ` : ''}${rupiah(p.price)}</span>
+        </span>
+      </li>`,
     )
     .join('')
+  list.addEventListener('click', (e) => {
+    const card = (e.target as Element).closest<HTMLElement>('.card')
+    if (card) openPiece(bySlug(card.dataset.slug!), card.querySelector<HTMLImageElement>('.card-cut') ?? undefined)
+  })
+}
+// On touch screens the two pictures are swiped; the dots follow.
+for (const card of document.querySelectorAll<HTMLElement>('.card')) {
+  const track = card.querySelector<HTMLElement>('.card-track')!
+  const dots = [...card.querySelectorAll('.card-dots i')]
+  track.addEventListener(
+    'scroll',
+    () => {
+      const n = Math.round(track.scrollLeft / (track.clientWidth + 2))
+      dots.forEach((d, i) => d.classList.toggle('is-on', i === n))
+    },
+    { passive: true },
+  )
 }
 
-const drench = (p: Piece | null) => {
-  if (p) {
-    collection.style.setProperty('--ground', p.ground)
-    collection.style.setProperty('--on', p.on)
-    collection.classList.add('is-drenched')
-    showPhoto(p.slug)
-  } else {
-    collection.classList.remove('is-drenched')
+// ---- header: paper text over the film, the red line and the stories; ink over the rest ---------
+// Stories are sticky, so several sections can sit under the header at once; the last one in the
+// page is the one drawn on top.
+{
+  const header = $('.site-header')
+  const sections = [...document.querySelectorAll<HTMLElement>('main > section')]
+  let queued = false
+  const update = () => {
+    queued = false
+    const y = header.offsetHeight / 2
+    let top: HTMLElement | undefined
+    for (const s of sections) {
+      const r = s.getBoundingClientRect()
+      if (r.top <= y && r.bottom > y) top = s
+    }
+    header.dataset.over = top?.hasAttribute('data-dark') ? 'red' : 'flax'
   }
+  addEventListener(
+    'scroll',
+    () => {
+      if (!queued) requestAnimationFrame(update)
+      queued = true
+    },
+    { passive: true },
+  )
+  addEventListener('resize', update)
+  update()
 }
-const lists = $('.collection-lists')
-lists.addEventListener('pointerover', (e) => {
-  const row = (e.target as Element).closest<HTMLElement>('.row')
-  if (row && matchMedia('(hover: hover)').matches) drench(bySlug(row.dataset.slug!))
-})
-lists.addEventListener('pointerleave', () => drench(null))
-lists.addEventListener('focusin', (e) => {
-  const row = (e.target as Element).closest<HTMLElement>('.row')
-  if (row) drench(bySlug(row.dataset.slug!))
-})
-lists.addEventListener('focusout', (e) => {
-  if (!lists.contains(e.relatedTarget as Node)) drench(null)
-})
-lists.addEventListener('click', (e) => {
-  const row = (e.target as Element).closest<HTMLElement>('.row')
-  if (row) openPiece(bySlug(row.dataset.slug!), row.querySelector('img') ?? undefined)
-})
-showPhoto('london')
-
-// ---- header: paper text over the red hero, ink on the flax below --------------------
-const header = $('.site-header')
-new IntersectionObserver(
-  ([e]) => {
-    header.dataset.over = e.isIntersecting ? 'red' : 'flax'
-  },
-  { rootMargin: '-64px 0px 0px 0px', threshold: 0 },
-).observe($('.hero'))
 
 // ---- scroll motion: the weave comes into focus ---------------------------------------
 if (!reduce.matches) {

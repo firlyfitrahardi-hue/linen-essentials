@@ -1,145 +1,51 @@
-/* Lookbook: white page, one serif, small type; the pictures carry it. Stories are full-screen and
-   sticky, so each one is covered by the next as you scroll. */
+/* Editorial blocks on the home page: full-screen stories that stack as you scroll (sticky), the film,
+   and the shop grids. White ground and a serif (Newsreader), set against the red and flax of the rest. */
 
 :root {
-  --ink: #1a1414;
-  --ink-2: #5d5555;
-  --line: rgb(26 20 20 / 0.12);
-  --ground: #efedea;
-  --head: 3.25rem;
-  --pad: clamp(1rem, 0.6rem + 1.6vw, 2rem);
-  --serif: 'Newsreader Variable', 'Times New Roman', Times, serif;
-  --ease: cubic-bezier(0.16, 1, 0.3, 1);
-  color-scheme: light;
+  --lb-ground: #efedea;
+  --lb-line: rgb(26 20 20 / 0.12);
+  --lb-ink-2: #5d5555;
+  --lb-pad: clamp(1rem, 0.6rem + 1.6vw, 2rem);
+  --lb-serif: 'Newsreader Variable', 'Times New Roman', Times, serif;
 }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-html {
-  scroll-padding-top: var(--head);
-  -webkit-text-size-adjust: 100%;
-}
-body {
-  margin: 0;
-  background: #fff;
-  color: var(--ink);
-  font-family: var(--serif);
-  font-size: 1rem;
-  line-height: 1.45;
-  -webkit-font-smoothing: antialiased;
-}
-img,
-video {
-  display: block;
-  max-width: 100%;
-}
-a {
-  color: inherit;
-}
-:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 3px;
-}
-.sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-.skip {
-  position: absolute;
-  left: 1rem;
-  top: -4rem;
-  z-index: 100;
-  padding: 0.5rem 0.9rem;
-  background: #fff;
-  border: 1px solid var(--ink);
-}
-.skip:focus {
-  top: 0.5rem;
+/* Everything that is not a story is drawn over the stories as it scrolls up. */
+:where(main > section:not(.lb-story)) {
+  position: relative;
+  background-color: var(--flax);
 }
 
-/* ---- header ---------------------------------------------------------------------- */
-
-.lb-header {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 1rem;
-  height: var(--head);
-  padding: 0 var(--pad);
-  background: #fff;
-  border-bottom: 1px solid var(--line);
+.lb-story .lb-title,
+.lb-story .lb-caption,
+.lb-cta {
+  font-family: var(--lb-serif);
 }
-.lb-mark {
-  font-family: 'Archivo Variable', system-ui, sans-serif;
-  font-size: 0.875rem;
-  font-weight: 600;
-  font-stretch: 125%;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.lb-nav {
-  display: flex;
-  gap: 1.25rem;
-}
-.lb-nav-end {
-  justify-content: flex-end;
-}
-.lb-nav a,
-.lb-cta,
-.lb-footer nav a {
+.lb-cta {
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   text-decoration: none;
-  white-space: nowrap;
 }
-.lb-nav a:hover,
-.lb-footer nav a:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.3em;
+.lb-story :focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
 }
-@media (max-width: 600px) {
-  .lb-header {
-    gap: 0.6rem;
-  }
-  .lb-mark {
-    font-size: 0.6875rem;
-    letter-spacing: 0.16em;
-  }
-  .lb-nav {
-    gap: 0.7rem;
-  }
-  .lb-nav a {
-    font-size: 0.625rem;
-    letter-spacing: 0.05em;
-  }
-  .lb-nav-end a + a {
-    display: none;
-  }
+.lb-price-note {
+  margin-top: 2.5rem;
+  font-size: 0.8125rem;
+  color: var(--lb-ink-2);
 }
 
 /* ---- stories ----------------------------------------------------------------------- */
 
 .lb-story {
   position: sticky;
-  top: var(--head);
-  height: calc(100svh - var(--head));
-  min-height: 26rem;
+  top: 0;
+  height: 100svh;
+  min-height: 30rem;
   overflow: hidden;
-  background: var(--ground);
+  background: var(--lb-ground);
   color: #fff;
 }
 .lb-media {
@@ -177,8 +83,8 @@ a {
 }
 .lb-caption {
   position: absolute;
-  left: var(--pad);
-  right: var(--pad);
+  left: var(--lb-pad);
+  right: var(--lb-pad);
   bottom: clamp(1.5rem, 1rem + 2vw, 2.75rem);
   z-index: 1;
   max-width: 30rem;
@@ -186,7 +92,7 @@ a {
 .lb-caption-center {
   left: 50%;
   right: auto;
-  width: min(30rem, 100% - 2 * var(--pad));
+  width: min(30rem, 100% - 2 * var(--lb-pad));
   transform: translateX(-50%);
   text-align: center;
 }
@@ -214,7 +120,7 @@ a {
 .lb-film {
   position: relative;
   overflow: hidden;
-  background: var(--ground);
+  background: var(--lb-ground);
 }
 .lb-film video {
   position: absolute;
@@ -230,7 +136,7 @@ a {
 }
 .lb-toggle {
   position: absolute;
-  right: var(--pad);
+  right: var(--lb-pad);
   bottom: clamp(1.5rem, 1rem + 2vw, 2.75rem);
   z-index: 2;
   display: grid;
@@ -263,14 +169,13 @@ a {
 
 /* ---- shop grids ----------------------------------------------------------------------- */
 
-.lb-shop,
-.lb-statement,
-.lb-footer {
+.lb-shop {
   position: relative;
   background: #fff;
+  font-family: var(--lb-serif);
 }
 .lb-shop {
-  padding: clamp(2rem, 1.5rem + 2vw, 3.5rem) var(--pad) clamp(3rem, 2rem + 3vw, 5rem);
+  padding: clamp(2rem, 1.5rem + 2vw, 3.5rem) var(--lb-pad) clamp(3rem, 2rem + 3vw, 5rem);
 }
 .lb-shop > .lb-title {
   margin-bottom: 1.5rem;
@@ -292,14 +197,22 @@ a {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-.card-link {
-  display: block;
-  text-decoration: none;
+.card {
+  cursor: pointer;
+}
+.card-name {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 .card-media {
   aspect-ratio: 3 / 4;
   overflow: hidden;
-  background: var(--ground);
+  background: var(--lb-ground);
 }
 .card-track {
   height: 100%;
@@ -325,8 +238,8 @@ a {
     opacity: 0;
     transition: opacity 0.45s var(--ease);
   }
-  .card-link:hover .card-track > img + img,
-  .card-link:focus-visible .card-track > img + img {
+  .card:hover .card-track > img + img,
+  .card:has(.card-name:focus-visible) .card-track > img + img {
     opacity: 1;
   }
   .card-dots {
@@ -359,7 +272,7 @@ a {
 .card-dots i {
   width: 14px;
   height: 2px;
-  background: var(--line);
+  background: var(--lb-line);
 }
 .card-dots i.is-on {
   background: var(--ink);
@@ -383,7 +296,7 @@ a {
   font-variant-numeric: tabular-nums;
 }
 .card-price s {
-  color: var(--ink-2);
+  color: var(--lb-ink-2);
   margin-right: 0.3rem;
 }
 @media (max-width: 600px) {
@@ -392,36 +305,11 @@ a {
     gap: 0.15rem;
   }
 }
-
-/* ---- statement and footer ------------------------------------------------------------- */
-
-.lb-statement {
-  padding: clamp(4rem, 3rem + 5vw, 8rem) var(--pad);
-}
-.lb-statement p {
-  max-width: 44ch;
-  margin: 0 auto;
-  font-size: clamp(1.05rem, 0.85rem + 1vw, 1.6rem);
-  font-weight: 550;
-  line-height: 1.35;
-  letter-spacing: 0.02em;
-  text-align: center;
-  text-transform: uppercase;
-  text-wrap: balance;
-}
-.lb-footer {
-  padding: 2.5rem var(--pad) 3rem;
-  border-top: 1px solid var(--line);
-}
-.lb-footer nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem 1.75rem;
-  margin-bottom: 1.75rem;
-}
-.lb-note {
-  max-width: 60ch;
-  margin: 0.5rem 0 0;
-  font-size: 0.8125rem;
-  color: var(--ink-2);
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
