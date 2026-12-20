@@ -132,21 +132,23 @@
             <input type="file" accept="image/*" data-fit-file hidden />
           </div>
 
-          <div class="fit-group fit-size">
+          <div class="fit-group fit-adjust">
             <label for="fit-size" class="fit-label">Fit</label>
-            <input id="fit-size" type="range" min="80" max="130" step="1" value="100" data-fit-size />
-            <output for="fit-size" data-fit-size-out>100%</output>
-          </div>
-
-          <div class="fit-group fit-nudge" role="group" aria-labelledby="fit-nudge-label">
-            <span class="fit-label" id="fit-nudge-label">Position</span>
-            <div class="nudge-pad">
-              <button type="button" class="nudge nudge-up" data-nudge="up" aria-label="Move the piece up"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5l5 6H3z" /></svg></button>
-              <button type="button" class="nudge nudge-left" data-nudge="left" aria-label="Move the piece left"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8l6-5v10z" /></svg></button>
-              <button type="button" class="nudge nudge-right" data-nudge="right" aria-label="Move the piece right"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M12.5 8l-6 5V3z" /></svg></button>
-              <button type="button" class="nudge nudge-down" data-nudge="down" aria-label="Move the piece down"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 12.5l-5-6h10z" /></svg></button>
+            <div class="fit-control">
+              <input id="fit-size" type="range" min="80" max="130" step="1" value="100" data-fit-size />
+              <output for="fit-size" data-fit-size-out>100%</output>
             </div>
-            <button type="button" class="btn-text" data-nudge-reset disabled>Reset</button>
+
+            <span class="fit-label" id="fit-nudge-label">Position</span>
+            <div class="fit-control fit-nudge" role="group" aria-labelledby="fit-nudge-label">
+              <div class="nudge-bar">
+                <button type="button" class="nudge" data-nudge="left" aria-label="Move the piece left"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8l6-5v10z" /></svg></button>
+                <button type="button" class="nudge" data-nudge="up" aria-label="Move the piece up"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5l5 6H3z" /></svg></button>
+                <button type="button" class="nudge" data-nudge="down" aria-label="Move the piece down"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 12.5l-5-6h10z" /></svg></button>
+                <button type="button" class="nudge" data-nudge="right" aria-label="Move the piece right"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M12.5 8l-6 5V3z" /></svg></button>
+              </div>
+              <button type="button" class="btn-text" data-nudge-reset disabled>Reset</button>
+            </div>
           </div>
 
           <div class="actions">

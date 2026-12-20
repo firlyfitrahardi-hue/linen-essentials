@@ -176,13 +176,23 @@ export function mountFitting(root: HTMLElement) {
   }
 
   // ---- picker -----------------------------------------------------------------
-  picker.innerHTML = pieces
+  // one row per line, the same two lines as the shop grids
+  const lines = [...new Set(pieces.map((p) => p.line))]
+  picker.innerHTML = lines
     .map(
-      (p) => `<label class="fit-piece" style="--c:${p.ground}">
-        <input type="radio" name="fit-piece" value="${p.slug}" ${p.slug === piece.slug ? 'checked' : ''}>
-        <img src="${asset(`garments/${p.slug}-thumb.webp`)}" alt="" loading="lazy">
-        <span>${p.place}</span>
-      </label>`,
+      (line) => `<div class="fit-line">
+        <span class="fit-line-name">${line}</span>
+        <div class="fit-line-items">${pieces
+          .filter((p) => p.line === line)
+          .map(
+            (p) => `<label class="fit-piece">
+          <input type="radio" name="fit-piece" value="${p.slug}" ${p.slug === piece.slug ? 'checked' : ''}>
+          <img src="${asset(`garments/${p.slug}-thumb.webp`)}" alt="" loading="lazy">
+          <span>${p.place}</span>
+        </label>`,
+          )
+          .join('')}</div>
+      </div>`,
     )
     .join('')
   picker.addEventListener('change', (e) => {

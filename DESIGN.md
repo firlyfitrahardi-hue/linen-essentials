@@ -64,6 +64,7 @@ scroll scrub, transitions become instant, and the colour changes stay.
 - **Piece panel**: a native `<dialog>` drenched in the piece colour, with name, price (and the struck
   price when discounted), description, Try it on, Buy on Tokopedia, and the brand's photo.
 - **Fitting room** (`src/fitting.ts`, `src/fit-engine.ts`): auto-fit, no per-piece hand tuning.
+  - **Layout**: the picture leads and stays in view (sticky, as tall as the screen allows) while the controls pass beside it in the order they are used: piece, who, adjust, buy. The piece picker has one row per line (City, Yoga), same-size cells; below 860px each line wraps into full rows. Fit and Position share one label column; Position is a single row of four arrows. Spacing is 0.75rem inside a group, 2.25rem between groups, with a hairline before the adjust and buy groups.
   - **Garment keypoints** come from each cut-out's alpha at build time (`scripts/garment-keys.mjs`, into
     `garments.json`): shoulder seams (where the top edge turns into the sleeve), hem corners, cuffs, the
     waistband and the leg hems. The Maui halter sports bra has its own pins: the neck strap circles the base of the neck, the armhole bottoms sit at the armpits on the sides of the torso, the bust and midriff sides are pinned straight down the torso (the cut-out bulges like a mannequin; a body does not), and the hem stops at the lower ribs. The strap behind the neck is erased from the fitting-room copy (`maui-fit.webp`): the asset step finds a neck opening closed all round and removes the fabric above it.

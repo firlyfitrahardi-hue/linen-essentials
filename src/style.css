@@ -476,21 +476,27 @@ button {
 }
 
 /* ---- fitting room ---------------------------------------------------------------- */
+/* The picture leads: it is as tall as the screen allows and stays put while the controls
+   scroll past it. The controls read top to bottom in the order they are used: piece, who,
+   adjust, buy. Spacing: 0.75rem inside a group, 2.25rem between groups. */
 
 .fitting {
   --fit-ground: #3a2926;
   --fit-on: var(--paper);
+  --fit-label-w: 5.5rem;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(2rem, 5vw, 5rem);
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 36rem);
+  justify-content: center;
+  gap: clamp(2rem, 5vw, 5.5rem);
+  align-items: start;
   padding: clamp(5rem, 10vw, 8rem) var(--gutter);
   background: var(--flax);
 }
 .fit-stage {
-  position: relative;
-  justify-self: center;
-  width: min(100%, 34rem);
+  position: sticky;
+  top: calc(var(--header-h) + 1.5rem);
+  justify-self: end;
+  width: min(100%, 38rem, calc((100svh - var(--header-h) - 3rem) * 0.75));
   aspect-ratio: 3 / 4;
   overflow: hidden;
   border-radius: 6px;
@@ -534,37 +540,73 @@ button {
 }
 
 .fit-panel {
-  max-width: 34rem;
+  display: grid;
+  gap: 2.25rem;
+  min-width: 0;
+  padding-top: 0.5rem;
+}
+.fit-panel > .title {
+  margin: 0;
 }
 .fit-intro {
-  margin: 1.25rem 0 2rem;
+  margin: -1.25rem 0 0;
+  max-width: 44ch;
   font-size: var(--step-1);
   color: var(--ink-2);
 }
 .fit-group {
-  margin: 0 0 1.75rem;
+  margin: 0;
   padding: 0;
   border: 0;
   min-width: 0;
 }
 .fit-group legend,
 .fit-label {
-  margin-bottom: 0.75rem;
   padding: 0;
   font-size: 0.875rem;
   font-weight: 650;
 }
+.fit-group legend {
+  margin-bottom: 0.75rem;
+}
+.fit-group > .fit-label {
+  display: block;
+  margin-bottom: 0.75rem;
+}
+
+/* piece picker: one row per line, every cell the same size, so City and Yoga share columns */
 .fit-pieces {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
-  gap: 0.5rem;
+  gap: 0.75rem;
+}
+.fit-line {
+  display: grid;
+  gap: 0.35rem;
+}
+.fit-line-name {
+  font-size: 0.75rem;
+  color: var(--ink-2);
+}
+.fit-line-items {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 4.25rem;
+  gap: 0.25rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  margin: -0.25rem;
+  padding: 0.25rem;
+}
+.fit-line-items::-webkit-scrollbar {
+  display: none;
 }
 .fit-piece {
   position: relative;
   display: grid;
   justify-items: center;
-  gap: 0.25rem;
-  padding: 0.45rem 0.25rem 0.4rem;
+  gap: 0.3rem;
+  padding: 0.5rem 0.15rem 0.45rem;
   border-radius: 8px;
   cursor: pointer;
   transition: background-color 0.3s var(--ease);
@@ -582,10 +624,14 @@ button {
   object-fit: contain;
 }
 .fit-piece span {
-  font-size: 0.6875rem;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.625rem;
   font-weight: 600;
-  font-stretch: 115%;
-  letter-spacing: 0.08em;
+  font-stretch: 110%;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 .fit-piece:hover {
@@ -628,96 +674,95 @@ button {
   color: var(--paper);
 }
 
-.fit-size {
+/* adjust: label column and control column, so Fit and Position line up */
+.fit-adjust {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: var(--fit-label-w) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid rgb(26 20 20 / 0.12);
+}
+.fit-control {
+  display: flex;
   align-items: center;
   gap: 1rem;
+  min-width: 0;
 }
-.fit-size .fit-label {
-  margin: 0;
-}
-.fit-size input {
-  width: 100%;
-  accent-color: var(--red);
+.fit-control input[type='range'] {
+  flex: 1;
+  min-width: 0;
   min-height: 44px;
+  accent-color: var(--red);
 }
-.fit-size output {
+.fit-control output {
   min-width: 3.2rem;
   text-align: right;
   font-variant-numeric: tabular-nums;
   font-size: 0.9375rem;
 }
-.fit-nudge {
-  display: grid;
-  grid-template-columns: auto auto 1fr;
-  align-items: center;
-  gap: 1.5rem;
-}
-.fit-nudge .fit-label {
-  margin: 0;
-}
-.fit-nudge [data-nudge-reset] {
-  justify-self: start;
-  white-space: nowrap;
-}
-.nudge-pad {
-  display: grid;
-  grid-template-columns: repeat(3, 44px);
-  grid-template-rows: repeat(3, 44px);
-  grid-template-areas: '. up .' 'left . right' '. down .';
-  gap: 2px;
+.nudge-bar {
+  display: flex;
+  border: 1.5px solid rgb(26 20 20 / 0.35);
+  border-radius: 999px;
+  overflow: hidden;
 }
 .nudge {
   display: grid;
   place-items: center;
-  border: 1.5px solid rgb(26 20 20 / 0.35);
-  border-radius: 10px;
+  width: 48px;
+  height: 44px;
+  border: 0;
   background: transparent;
   color: var(--ink);
   cursor: pointer;
   touch-action: manipulation;
   user-select: none;
-  transition:
-    background-color 0.2s var(--ease),
-    border-color 0.2s var(--ease);
+  transition: background-color 0.2s var(--ease);
+}
+.nudge + .nudge {
+  border-left: 1px solid rgb(26 20 20 / 0.18);
 }
 .nudge:hover {
-  border-color: var(--ink);
+  background: rgb(26 20 20 / 0.06);
 }
 .nudge:active {
-  background: rgb(26 20 20 / 0.08);
+  background: rgb(26 20 20 / 0.12);
 }
 .nudge:focus-visible {
   outline: 2px solid var(--ink);
-  outline-offset: 2px;
+  outline-offset: -3px;
 }
 .nudge svg {
-  width: 0.9rem;
-  height: 0.9rem;
+  width: 0.85rem;
+  height: 0.85rem;
   fill: currentColor;
 }
-.nudge-up { grid-area: up; }
-.nudge-down { grid-area: down; }
-.nudge-left { grid-area: left; }
-.nudge-right { grid-area: right; }
+.fit-nudge [data-nudge-reset] {
+  margin-left: auto;
+  white-space: nowrap;
+}
 .fit-nudge [data-nudge-reset]:disabled {
   opacity: 0.4;
   cursor: default;
 }
+
+.fit-panel > .actions {
+  margin: 0;
+  padding-top: 1.75rem;
+  border-top: 1px solid rgb(26 20 20 / 0.12);
+}
 .fit-note {
-  margin-top: 1.25rem;
+  margin: -1.5rem 0 0;
   font-size: 0.8125rem;
   color: var(--ink-2);
 }
 
 @media (max-width: 860px) {
-  .fitting {
-    grid-template-columns: 1fr;
-  }
   /* phones: heading and promise first, then the picture, then the controls under the thumb */
   .fitting {
-    gap: 1.25rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
   }
   .fit-panel {
     display: contents;
@@ -727,16 +772,28 @@ button {
   }
   .fit-intro {
     order: 2;
-    margin: 0;
+    margin: -0.75rem 0 0;
   }
   .fit-stage {
     order: 3;
+    position: relative;
+    top: auto;
+    justify-self: stretch;
     width: 100%;
-    margin-bottom: 0.75rem;
   }
   .fit-panel > :not(.title, .fit-intro) {
     order: 4;
-    margin-bottom: 0.5rem;
+  }
+  /* narrow: wrap each line onto full rows instead of scrolling a row half off screen */
+  .fit-line-items {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(auto-fill, minmax(4rem, 1fr));
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+  }
+  .fit-note {
+    margin-top: -0.75rem;
   }
 }
 
