@@ -17,6 +17,41 @@ for (const el of document.querySelectorAll('[data-price-note]')) {
   el.textContent = `Prices as listed on Tokopedia on ${PRICE_DATE}. Promotions change them; the listing is always right.`
 }
 
+// ---- find us: four looping clips; load when near, play only in view, one pause button for all
+{
+  const wall = $<HTMLElement>('[data-find-films]')
+  const videos = [...wall.querySelectorAll<HTMLVideoElement>('video')]
+  const button = wall.querySelector<HTMLButtonElement>('[data-film-toggle]')!
+  let wanted = !matchMedia('(prefers-reduced-motion: reduce)').matches
+  let visible = false
+  let loaded = false
+  for (const v of videos) v.poster = asset(`video/${v.dataset.clip}.webp`)
+  const running = () => wanted && visible && !document.hidden
+  // a play() called before any data arrives can be dropped: try again once the clip can play
+  for (const v of videos) v.addEventListener('canplay', () => running() && v.paused && v.play().catch(() => {}))
+  const sync = () => {
+    if (running()) {
+      if (!loaded) {
+        loaded = true
+        for (const v of videos) v.src = asset(`video/${v.dataset.clip}.mp4`)
+      }
+      for (const v of videos) v.play().catch(() => {})
+    } else for (const v of videos) v.pause()
+    button.setAttribute('aria-pressed', String(!wanted))
+    button.setAttribute('aria-label', wanted ? 'Pause the films' : 'Play the films')
+    button.dataset.state = wanted ? 'playing' : 'paused'
+  }
+  new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting
+    sync()
+  }, { rootMargin: '200px 0px' }).observe(wall)
+  document.addEventListener('visibilitychange', sync)
+  button.addEventListener('click', () => {
+    wanted = !wanted
+    sync()
+  })
+}
+
 // ---- the film at the top: one looping clip, the smaller file on narrow screens
 mountFilm($<HTMLElement>('[data-hero-film]'), {
   clips: [matchMedia('(min-width: 860px)').matches ? 'hero-karet' : 'hero-karet-sm'],

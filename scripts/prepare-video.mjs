@@ -1,4 +1,4 @@
-// Encodes the editorial clips in the care section for the web: 720×960 H.264 without sound,
+// Encodes the four clips in Find us for the web: 720×960 H.264 without sound,
 // fast start, plus a poster (the first frame). Needs ffmpeg on the PATH. Run: npm run video
 // Sources: originals/video/, the brand's product photos animated on Higgsfield (12 Dec 2026).
 import { execFileSync } from 'node:child_process'

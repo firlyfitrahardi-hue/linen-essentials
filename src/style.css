@@ -886,6 +886,42 @@ button {
   font-size: 0.875rem;
   color: var(--ink-2);
 }
+.find-info {
+  display: grid;
+  align-content: start;
+  gap: clamp(2.5rem, 4vw, 3.5rem);
+}
+/* four clips of the City line, shown whole (3:4, no crop: the clips carry their own labels) */
+.find-films {
+  position: relative;
+  align-self: start;
+  justify-self: end;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  width: min(100%, 36rem);
+}
+.find-film {
+  display: block;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--flax-2);
+}
+.find-film video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.find-film:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.find-toggle {
+  right: 0.75rem;
+  bottom: 0.75rem;
+}
 .channels {
   border-top: 1px solid rgb(26 20 20 / 0.2);
 }
@@ -916,6 +952,10 @@ button {
 @media (max-width: 760px) {
   .find-grid {
     grid-template-columns: 1fr;
+  }
+  .find-films {
+    justify-self: stretch;
+    width: 100%;
   }
 }
 
