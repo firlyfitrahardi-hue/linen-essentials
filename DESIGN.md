@@ -50,14 +50,15 @@ scroll scrub, transitions become instant, and the colour changes stay.
   up. Every other section in `main` is drawn over them (relative, with a ground). The header is
   transparent with paper text over the film, the line and the stories (`data-dark`), flax over the rest;
   it reads whichever section is on top under it.
-- **Film** (`src/film.ts`): the first story. Two frames side by side on wide screens (London and Berlin,
-  Venice and Seoul), one frame with all four clips on narrow ones; each frame crossfades between two video
-  elements and shares one pause button. Nothing loads until it is near (about 3.6 MB in all); it pauses
-  offscreen and in hidden tabs; with reduced motion it shows the first frame until someone presses play.
+- **Film** (`src/film.ts`): the first story, one full-bleed 16:9 clip in the box red: *Lompat karet*, the
+  Venice dress jumping a rubber-band rope, shot from above, then the landing and a tilt up to her face. It
+  loops, with a pause button; the 960-wide file plays below 860px. Nothing loads until it is near (2.7 MB
+  wide, 0.6 MB narrow); it pauses offscreen and in hidden tabs; with reduced motion it shows the first
+  frame until someone presses play. `npm run hero <clip>` grades and encodes a new take (see below).
 - **Shop grids**: the cut-out on a plain ground, fading to the worn photo on hover or swiped to on touch.
   A card opens the piece panel.
 - **Placeholders**: the story pictures come from Instagram and Tokopedia (480–1080 px, some with text
-  burned in), and the clips carry product text. They want replacing with studio shots on one ground and
+  burned in), and the city clips carry product text. The hero film is generated: in its overhead shot the two rope holders at the edges sometimes read as lumps rather than legs. They want replacing with studio shots on one ground and
   clean editorial pictures.
 - **Piece panel**: a native `<dialog>` drenched in the piece colour, with name, price (and the struck
   price when discounted), description, Try it on, Buy on Tokopedia, and the brand's photo.
@@ -100,6 +101,7 @@ scroll scrub, transitions become instant, and the colour changes stay.
 | `public/photos/{slug}.webp` (11) | Brand product photos, Tokopedia listings, 12 Dec 2026 |
 | `public/photos/ig-*.webp` | Brand Instagram posts (@linen.essentials) |
 | `public/video/*.mp4`, `*.webp` | **AI-animated**: the brand's Tokopedia photos of Venice, Seoul, Berlin and London, animated on Higgsfield (12 Dec 2026). Encoded by `npm run video` (ffmpeg) to 720×960 H.264 without sound, with the first frame as poster |
+| `public/video/hero-karet*` | **AI-generated** (Higgsfield, 20 Dec 2026): reference stills (character sheet from the brand model photo and the Venice dress, red studio, rubber-band rope) by Seedream 5.5 and Nano Banana 3, the film by MAGI-2 from those stills. Prompts and stills in `originals/hero/`. Graded by `npm run hero`: a selective correction on red pixels only, picked by eye against `#a3141e` |
 | `public/favicon.png`, `apple-touch-icon.png` | Brand Instagram profile image |
 | `public/garments/*.webp` | **AI-generated** (Higgsfield `gpt_image_2_5`, medium, transparent): ghost-mannequin cut-outs, each generated from that piece's Tokopedia photo as reference |
 | `public/img/peg.webp` | **AI-generated** (same model): wooden clothes peg |

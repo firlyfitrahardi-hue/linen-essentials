@@ -65,7 +65,7 @@
   display: none;
 }
 @media (min-width: 860px) {
-  .lb-media {
+  .lb-media:not(.lb-media-full) {
     grid-template-columns: 1fr 1fr;
   }
   .lb-wide {
@@ -133,6 +133,10 @@
 }
 .lb-film video.is-front {
   opacity: 1;
+}
+/* the hero film is shot in the page's box red, so the frame waits in that red while it loads */
+.lb-hero .lb-film {
+  background: var(--red);
 }
 .lb-toggle {
   position: absolute;

@@ -17,17 +17,11 @@ for (const el of document.querySelectorAll('[data-price-note]')) {
   el.textContent = `Prices as listed on Tokopedia on ${PRICE_DATE}. Promotions change them; the listing is always right.`
 }
 
-// ---- the film at the top: two frames side by side on wide screens, one with all four clips on narrow
-{
-  const frames = [...document.querySelectorAll<HTMLElement>('[data-hero-film]')]
-  const toggle = $<HTMLButtonElement>('.lb-hero [data-film-toggle]')
-  if (matchMedia('(min-width: 860px)').matches) {
-    mountFilm(frames[0], { clips: ['london', 'berlin'], button: toggle })
-    mountFilm(frames[1], { clips: ['venice', 'seoul'], button: toggle })
-  } else {
-    mountFilm(frames[0], { clips: ['london', 'venice', 'berlin', 'seoul'], button: toggle })
-  }
-}
+// ---- the film at the top: one looping clip, the smaller file on narrow screens
+mountFilm($<HTMLElement>('[data-hero-film]'), {
+  clips: [matchMedia('(min-width: 860px)').matches ? 'hero-karet' : 'hero-karet-sm'],
+  button: $<HTMLButtonElement>('.lb-hero [data-film-toggle]'),
+})
 
 // ---- fitting room ---------------------------------------------------------------
 const fitting = mountFitting($('#fitting'))
