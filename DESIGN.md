@@ -101,7 +101,8 @@ scroll scrub, transitions become instant, and the colour changes stay.
 | File(s) | Source |
 | --- | --- |
 | `public/photos/{slug}.webp` (11) | Brand product photos, Tokopedia listings, 12 Dec 2026 |
-| `public/photos/ig-*.webp` | Brand Instagram posts (@linen.essentials) |
+| `public/photos/ig-*.webp` | Brand Instagram posts (@linen.essentials) | Only the holiday box pair is still on the page.
+| `public/photos/story-*.webp` | **AI-generated** (Google Flow, Nano Banana, 21 Dec 2026) from the sample model and the garment cut-outs, for the three stories after the City and Yoga grids. Replaced Instagram posts whose baked-in text was cropped and ran under the captions. No text in frame by prompt. Full-size originals in `originals/stories/`. The niche photo carries `object-position: 72%` so her face stays in on phones |
 | `public/video/*.mp4`, `*.webp` | **AI-animated**: the brand's Tokopedia photos of Venice, Seoul, Berlin and London, animated on Higgsfield (12 Dec 2026). Encoded by `npm run video` (ffmpeg) to 720×960 H.264 without sound, with the first frame as poster |
 | `public/video/hero-karet*` | **AI-generated** (Higgsfield, 20 Dec 2026): reference stills (character sheet from the brand model photo and the Venice dress, red studio, rubber-band rope) by Seedream 5.5 and Nano Banana 3, the film by MAGI-2 from those stills, cut from three takes: the first shot from `prompt-s1.txt`, the side shot from `prompt-v2.txt`, the last two from `prompt-v3.txt` (`cut-v4.mp4`). Prompts and stills in `originals/hero/`. Graded by `npm run hero`: a selective correction on red pixels only, picked by eye against `#a3141e` |
 | `public/favicon.png`, `apple-touch-icon.png` | Brand Instagram profile image |
