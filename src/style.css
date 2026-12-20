@@ -936,6 +936,63 @@ button {
   font-variant-numeric: tabular-nums;
   font-size: 0.9375rem;
 }
+.fit-nudge {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  gap: 1.5rem;
+}
+.fit-nudge .fit-label {
+  margin: 0;
+}
+.fit-nudge [data-nudge-reset] {
+  justify-self: start;
+  white-space: nowrap;
+}
+.nudge-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 44px);
+  grid-template-rows: repeat(3, 44px);
+  grid-template-areas: '. up .' 'left . right' '. down .';
+  gap: 2px;
+}
+.nudge {
+  display: grid;
+  place-items: center;
+  border: 1.5px solid rgb(26 20 20 / 0.35);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  transition:
+    background-color 0.2s var(--ease),
+    border-color 0.2s var(--ease);
+}
+.nudge:hover {
+  border-color: var(--ink);
+}
+.nudge:active {
+  background: rgb(26 20 20 / 0.08);
+}
+.nudge:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.nudge svg {
+  width: 0.9rem;
+  height: 0.9rem;
+  fill: currentColor;
+}
+.nudge-up { grid-area: up; }
+.nudge-down { grid-area: down; }
+.nudge-left { grid-area: left; }
+.nudge-right { grid-area: right; }
+.fit-nudge [data-nudge-reset]:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
 .fit-note {
   margin-top: 1.25rem;
   font-size: 0.8125rem;

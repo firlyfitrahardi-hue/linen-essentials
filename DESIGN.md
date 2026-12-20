@@ -74,6 +74,9 @@ scroll scrub, transitions become instant, and the colour changes stay.
     `public/img/sample-mask.png` (from `window.__measureSample()` in dev).
   - **Light**: garment brightness follows the picture's luminance, so studio cut-outs don't glow in dim
     rooms.
+  - **Manual position**: up/down/left/right buttons (hold to keep moving) and Reset, next to the Fit
+    slider. The offset is kept per piece in shoulder widths, so it survives reframing, and is cleared
+    when the picture changes.
   - The camera view is mirrored, and the garment mirrors with it.
   - The sample model's joints and silhouette widths are baked in, so the first view costs nothing.
   - The runtime (about 4 MB compressed) loads only when someone uses their camera or a photo. Nothing is

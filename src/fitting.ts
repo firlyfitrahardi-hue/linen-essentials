@@ -113,6 +113,8 @@ export function mountFitting(root: HTMLElement) {
   const fileInput = root.querySelector<HTMLInputElement>('[data-fit-file]')!
   const buy = root.querySelector<HTMLAnchorElement>('[data-fit-buy]')!
   const save = root.querySelector<HTMLButtonElement>('[data-fit-save]')!
+  const nudgeButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-nudge]')]
+  const nudgeReset = root.querySelector<HTMLButtonElement>('[data-nudge-reset]')!
   const sourceButtons = [...root.querySelectorAll<HTMLButtonElement>('button[data-source]')]
   const video = document.createElement('video')
   video.playsInline = true
@@ -145,6 +147,8 @@ export function mountFitting(root: HTMLElement) {
   let raf = 0
   let lastVideoTime = -1
   let fitMul = 1
+  // Manual position per piece, in shoulder widths, so it holds when the picture is reframed.
+  const nudges = new Map<string, { x: number; y: number }>()
   const garments = new Map<string, HTMLImageElement>()
 
   const say = (msg: string, tone: 'info' | 'error' = 'info') => {
@@ -192,6 +196,7 @@ export function mountFitting(root: HTMLElement) {
       const r = picker.querySelector<HTMLInputElement>(`input[value="${slug}"]`)
       if (r) r.checked = true
     }
+    syncReset()
     buy.href = piece.href
     buy.textContent = `Buy the ${piece.place} · ${rupiah(piece.price)}`
     root.style.setProperty('--fit-ground', piece.ground)
@@ -206,6 +211,56 @@ export function mountFitting(root: HTMLElement) {
   fitInput.addEventListener('input', () => {
     fitMul = Number(fitInput.value) / 100
     fitOut.value = `${fitInput.value}%`
+    if (source !== 'camera') draw()
+  })
+
+  // ---- position --------------------------------------------------------------
+  const STEP = 0.025
+  const DIRS: Record<string, [number, number]> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }
+  const syncReset = () => {
+    const nd = nudges.get(piece.slug)
+    nudgeReset.disabled = !nd || (Math.abs(nd.x) < 1e-6 && Math.abs(nd.y) < 1e-6)
+  }
+  const nudge = (dir: string) => {
+    const [dx, dy] = DIRS[dir]
+    const nd = nudges.get(piece.slug) ?? { x: 0, y: 0 }
+    nd.x = Math.max(-1, Math.min(1, nd.x + dx * STEP))
+    nd.y = Math.max(-1, Math.min(1, nd.y + dy * STEP))
+    nudges.set(piece.slug, nd)
+    syncReset()
+    if (source !== 'camera') draw()
+  }
+  for (const b of nudgeButtons) {
+    // a click moves one step (mouse, touch, Enter, Space); holding the button keeps moving
+    let repeat = 0
+    let repeated = false
+    const stop = () => {
+      clearTimeout(repeat)
+      clearInterval(repeat)
+      repeat = 0
+    }
+    b.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return
+      repeated = false
+      stop()
+      repeat = window.setTimeout(() => {
+        repeated = true
+        nudge(b.dataset.nudge!)
+        repeat = window.setInterval(() => nudge(b.dataset.nudge!), 70)
+      }, 380)
+    })
+    for (const ev of ['pointerup', 'pointerleave', 'pointercancel'] as const) b.addEventListener(ev, stop)
+    b.addEventListener('click', () => {
+      if (repeated) {
+        repeated = false
+        return
+      }
+      nudge(b.dataset.nudge!)
+    })
+  }
+  nudgeReset.addEventListener('click', () => {
+    nudges.delete(piece.slug)
+    syncReset()
     if (source !== 'camera') draw()
   })
 
@@ -273,6 +328,14 @@ export function mountFitting(root: HTMLElement) {
     }
     const cp = controlPoints(piece, img.naturalWidth, img.naturalHeight, P, (ids) => visibleAll(p, ids), widths, fitMul)
     if (!cp) return
+    const nd = nudges.get(piece.slug)
+    if (nd) {
+      const sp = Math.hypot(P(11).x - P(12).x, P(11).y - P(12).y)
+      for (const d of cp.dst) {
+        d.x += nd.x * sp
+        d.y += nd.y * sp
+      }
+    }
     const map = thinPlate(cp.src, cp.dst, Math.max(img.naturalWidth, img.naturalHeight))
     if (!map) return
     lctx.setTransform(1, 0, 0, 1, 0, 0)
@@ -483,6 +546,8 @@ export function mountFitting(root: HTMLElement) {
   async function useSample() {
     stopCamera()
     setSource('sample')
+    nudges.clear()
+    syncReset()
     const [img, mask] = await Promise.all([
       loadImage(asset('img/sample-model.webp')),
       loadImage(asset('img/sample-mask.png')).catch(() => null),
@@ -515,6 +580,8 @@ export function mountFitting(root: HTMLElement) {
     smooth = null
     meas = {}
     sil = null
+    nudges.clear()
+    syncReset()
     draw()
     await detectStill(still)
   }
@@ -526,6 +593,8 @@ export function mountFitting(root: HTMLElement) {
     }
     stopCamera()
     setSource('camera')
+    nudges.clear()
+    syncReset()
     smooth = null
     meas = {}
     sil = null
