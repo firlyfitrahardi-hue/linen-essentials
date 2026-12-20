@@ -53,8 +53,8 @@ scroll scrub, transitions become instant, and the colour changes stay.
 - **Film** (`src/film.ts`): the first story, one full-bleed 16:9 clip in the box red: *Lompat karet*, the
   Venice dress jumping a rubber-band rope held by two friends, in four shots (from above, side on, from
   the far side through their hands, the landing with a tilt up to her face). It
-  loops, with a pause button; the 960-wide file plays below 860px. Nothing loads until it is near (2.7 MB
-  wide, 0.6 MB narrow); it pauses offscreen and in hidden tabs; with reduced motion it shows the first
+  loops, with a pause button; the 960-wide file plays below 860px. Nothing loads until it is near (about 3 MB
+  wide, 0.8 MB narrow); it pauses offscreen and in hidden tabs; with reduced motion it shows the first
   frame until someone presses play. `npm run hero <clip>` grades and encodes a new take (see below).
 - **Shop grids**: the cut-out on a plain ground, fading to the worn photo on hover or swiped to on touch.
   A card opens the piece panel.
@@ -102,7 +102,7 @@ scroll scrub, transitions become instant, and the colour changes stay.
 | `public/photos/{slug}.webp` (11) | Brand product photos, Tokopedia listings, 12 Dec 2026 |
 | `public/photos/ig-*.webp` | Brand Instagram posts (@linen.essentials) |
 | `public/video/*.mp4`, `*.webp` | **AI-animated**: the brand's Tokopedia photos of Venice, Seoul, Berlin and London, animated on Higgsfield (12 Dec 2026). Encoded by `npm run video` (ffmpeg) to 720×960 H.264 without sound, with the first frame as poster |
-| `public/video/hero-karet*` | **AI-generated** (Higgsfield, 20 Dec 2026): reference stills (character sheet from the brand model photo and the Venice dress, red studio, rubber-band rope) by Seedream 5.5 and Nano Banana 3, the film by MAGI-2 from those stills (`prompt-v2.txt`, one take). Prompts and stills in `originals/hero/`. Graded by `npm run hero`: a selective correction on red pixels only, picked by eye against `#a3141e` |
+| `public/video/hero-karet*` | **AI-generated** (Higgsfield, 20 Dec 2026): reference stills (character sheet from the brand model photo and the Venice dress, red studio, rubber-band rope) by Seedream 5.5 and Nano Banana 3, the film by MAGI-2 from those stills, cut from three takes: the first shot from `prompt-s1.txt`, the side shot from `prompt-v2.txt`, the last two from `prompt-v3.txt` (`cut-v4.mp4`). Prompts and stills in `originals/hero/`. Graded by `npm run hero`: a selective correction on red pixels only, picked by eye against `#a3141e` |
 | `public/favicon.png`, `apple-touch-icon.png` | Brand Instagram profile image |
 | `public/garments/*.webp` | **AI-generated** (Higgsfield `gpt_image_2_5`, medium, transparent): ghost-mannequin cut-outs, each generated from that piece's Tokopedia photo as reference |
 | `public/img/peg.webp` | **AI-generated** (same model): wooden clothes peg |
