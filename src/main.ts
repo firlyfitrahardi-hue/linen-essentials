@@ -3,6 +3,7 @@ import './style.css'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { PRICE_DATE, asset, bySlug, pieces, rupiah, type Piece } from './data'
+import { mountFilm } from './film'
 import { mountFitting } from './fitting'
 import { mountLine } from './line'
 
@@ -13,6 +14,9 @@ const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = docu
 for (const el of document.querySelectorAll('[data-price-note]')) {
   el.textContent = `Prices as listed on Tokopedia on ${PRICE_DATE}. Promotions change them; the listing is always right.`
 }
+
+// ---- care film ----------------------------------------------------------------
+mountFilm($('[data-film]'))
 
 // ---- fitting room ---------------------------------------------------------------
 const fitting = mountFitting($('#fitting'))

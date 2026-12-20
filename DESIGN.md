@@ -45,6 +45,10 @@ scroll scrub, transitions become instant, and the colour changes stay.
 - **Collection index**: City and Yoga lists. Hovering or focusing a row drenches the section in that
   piece's ground and shows the brand's product photo. On touch, each row shows its cut-out and opens the
   panel.
+- **Care film** (`src/film.ts`): the four clips play in turn in the care section's arch, crossfading
+  between two video elements. Nothing loads until the section is near (about 3.6 MB in all). It pauses
+  offscreen and in hidden tabs, and has a pause button. With reduced motion it shows the first frame
+  until someone presses play.
 - **Piece panel**: a native `<dialog>` drenched in the piece colour, with name, price (and the struck
   price when discounted), description, Try it on, Buy on Tokopedia, and the brand's photo.
 - **Fitting room** (`src/fitting.ts`, `src/fit-engine.ts`): auto-fit, no per-piece hand tuning.
@@ -82,6 +86,7 @@ scroll scrub, transitions become instant, and the colour changes stay.
 | --- | --- |
 | `public/photos/{slug}.webp` (11) | Brand product photos, Tokopedia listings, 12 Dec 2026 |
 | `public/photos/ig-*.webp` | Brand Instagram posts (@linen.essentials) |
+| `public/video/*.mp4`, `*.webp` | **AI-animated**: the brand's Tokopedia photos of Venice, Seoul, Berlin and London, animated on Higgsfield (12 Dec 2026). Encoded by `npm run video` (ffmpeg) to 720×960 H.264 without sound, with the first frame as poster |
 | `public/favicon.png`, `apple-touch-icon.png` | Brand Instagram profile image |
 | `public/garments/*.webp` | **AI-generated** (Higgsfield `gpt_image_2_5`, medium, transparent): ghost-mannequin cut-outs, each generated from that piece's Tokopedia photo as reference |
 | `public/img/peg.webp` | **AI-generated** (same model): wooden clothes peg |
