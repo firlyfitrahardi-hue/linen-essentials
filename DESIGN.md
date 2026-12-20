@@ -45,6 +45,13 @@ scroll scrub, transitions become instant, and the colour changes stay.
 - **Collection index**: City and Yoga lists. Hovering or focusing a row drenches the section in that
   piece's ground and shows the brand's product photo. On touch, each row shows its cut-out and opens the
   panel.
+- **Lookbook** (`lookbook.html`, `src/lookbook.ts`, `src/lookbook.css`): a second page in the manner of a fashion
+  house front page. White ground, one serif (Newsreader) with the brand wordmark kept, small uppercase titles.
+  Full-screen stories are `position: sticky`, so each is covered by the next. The order is hero film (two frames
+  side by side on wide screens, one frame with all four clips on narrow ones), City grid, two stories,
+  Yoga grid, two stories, then a statement. Cards show the cut-out on a plain ground and fade to the worn photo
+  on hover, or swipe to it on touch. The pictures are placeholders from Instagram and Tokopedia (480–1080 px,
+  some with text burned in). They want replacing with studio shots on one ground and clean editorial pictures.
 - **Care film** (`src/film.ts`): the four clips play in turn in the care section's arch, crossfading
   between two video elements. Nothing loads until the section is near (about 3.6 MB in all). It pauses
   offscreen and in hidden tabs, and has a pause button. With reduced motion it shows the first frame

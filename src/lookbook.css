@@ -1,0 +1,427 @@
+/* Lookbook: white page, one serif, small type; the pictures carry it. Stories are full-screen and
+   sticky, so each one is covered by the next as you scroll. */
+
+:root {
+  --ink: #1a1414;
+  --ink-2: #5d5555;
+  --line: rgb(26 20 20 / 0.12);
+  --ground: #efedea;
+  --head: 3.25rem;
+  --pad: clamp(1rem, 0.6rem + 1.6vw, 2rem);
+  --serif: 'Newsreader Variable', 'Times New Roman', Times, serif;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  scroll-padding-top: var(--head);
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 1rem;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+img,
+video {
+  display: block;
+  max-width: 100%;
+}
+a {
+  color: inherit;
+}
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  padding: 0.5rem 0.9rem;
+  background: #fff;
+  border: 1px solid var(--ink);
+}
+.skip:focus {
+  top: 0.5rem;
+}
+
+/* ---- header ---------------------------------------------------------------------- */
+
+.lb-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1rem;
+  height: var(--head);
+  padding: 0 var(--pad);
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+.lb-mark {
+  font-family: 'Archivo Variable', system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-stretch: 125%;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.lb-nav {
+  display: flex;
+  gap: 1.25rem;
+}
+.lb-nav-end {
+  justify-content: flex-end;
+}
+.lb-nav a,
+.lb-cta,
+.lb-footer nav a {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.lb-nav a:hover,
+.lb-footer nav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+@media (max-width: 600px) {
+  .lb-header {
+    gap: 0.6rem;
+  }
+  .lb-mark {
+    font-size: 0.6875rem;
+    letter-spacing: 0.16em;
+  }
+  .lb-nav {
+    gap: 0.7rem;
+  }
+  .lb-nav a {
+    font-size: 0.625rem;
+    letter-spacing: 0.05em;
+  }
+  .lb-nav-end a + a {
+    display: none;
+  }
+}
+
+/* ---- stories ----------------------------------------------------------------------- */
+
+.lb-story {
+  position: sticky;
+  top: var(--head);
+  height: calc(100svh - var(--head));
+  min-height: 26rem;
+  overflow: hidden;
+  background: var(--ground);
+  color: #fff;
+}
+.lb-media {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+}
+.lb-media > img,
+.lb-media > .lb-film {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+}
+.lb-wide {
+  display: none;
+}
+@media (min-width: 860px) {
+  .lb-media {
+    grid-template-columns: 1fr 1fr;
+  }
+  .lb-wide {
+    display: block;
+  }
+}
+/* a scrim at the foot, so the caption reads on any picture */
+.lb-story::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 55%;
+  background: linear-gradient(to top, rgb(10 8 8 / 0.62), rgb(10 8 8 / 0));
+  pointer-events: none;
+}
+.lb-caption {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  bottom: clamp(1.5rem, 1rem + 2vw, 2.75rem);
+  z-index: 1;
+  max-width: 30rem;
+}
+.lb-caption-center {
+  left: 50%;
+  right: auto;
+  width: min(30rem, 100% - 2 * var(--pad));
+  transform: translateX(-50%);
+  text-align: center;
+}
+.lb-title {
+  margin: 0;
+  font-size: clamp(1.05rem, 0.9rem + 0.6vw, 1.5rem);
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.lb-caption p {
+  margin: 0.6rem 0 1.1rem;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.lb-cta {
+  display: inline-block;
+  padding-bottom: 0.2rem;
+  border-bottom: 1px solid currentColor;
+}
+
+/* the film in the hero: two videos per frame, crossfading */
+.lb-film {
+  position: relative;
+  overflow: hidden;
+  background: var(--ground);
+}
+.lb-film video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.8s var(--ease);
+}
+.lb-film video.is-front {
+  opacity: 1;
+}
+.lb-toggle {
+  position: absolute;
+  right: var(--pad);
+  bottom: clamp(1.5rem, 1rem + 2vw, 2.75rem);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid rgb(255 255 255 / 0.7);
+  border-radius: 50%;
+  background: rgb(10 8 8 / 0.25);
+  color: #fff;
+  cursor: pointer;
+}
+.lb-toggle svg {
+  width: 0.9rem;
+  height: 0.9rem;
+  fill: currentColor;
+}
+[data-film-toggle] .i-play,
+[data-film-toggle][data-state='paused'] .i-pause {
+  display: none;
+}
+[data-film-toggle][data-state='paused'] .i-play {
+  display: block;
+}
+@media (max-width: 600px) {
+  .lb-caption-center {
+    bottom: 5rem;
+  }
+}
+
+/* ---- shop grids ----------------------------------------------------------------------- */
+
+.lb-shop,
+.lb-statement,
+.lb-footer {
+  position: relative;
+  background: #fff;
+}
+.lb-shop {
+  padding: clamp(2rem, 1.5rem + 2vw, 3.5rem) var(--pad) clamp(3rem, 2rem + 3vw, 5rem);
+}
+.lb-shop > .lb-title {
+  margin-bottom: 1.5rem;
+}
+.lb-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 860px) {
+  .lb-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 3rem 1rem;
+  }
+  .lb-grid:has(> li:nth-child(3):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.card-link {
+  display: block;
+  text-decoration: none;
+}
+.card-media {
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: var(--ground);
+}
+.card-track {
+  height: 100%;
+}
+.card-track > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.card-track > .card-cut {
+  padding: 9% 10%;
+  object-fit: contain;
+}
+/* with a mouse: the worn picture fades in on hover */
+@media (hover: hover) {
+  .card-track {
+    display: grid;
+  }
+  .card-track > img {
+    grid-area: 1 / 1;
+  }
+  .card-track > img + img {
+    opacity: 0;
+    transition: opacity 0.45s var(--ease);
+  }
+  .card-link:hover .card-track > img + img,
+  .card-link:focus-visible .card-track > img + img {
+    opacity: 1;
+  }
+  .card-dots {
+    display: none !important;
+  }
+}
+/* by touch: swipe between the two */
+@media (hover: none) {
+  .card-track {
+    display: flex;
+    overflow-x: auto;
+    gap: 2px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .card-track::-webkit-scrollbar {
+    display: none;
+  }
+  .card-track > img {
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+  }
+}
+.card-dots {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 0.5rem;
+}
+.card-dots i {
+  width: 14px;
+  height: 2px;
+  background: var(--line);
+}
+.card-dots i.is-on {
+  background: var(--ink);
+}
+.card-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin-top: 0.6rem;
+}
+.card-name {
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.card-price {
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.card-price s {
+  color: var(--ink-2);
+  margin-right: 0.3rem;
+}
+@media (max-width: 600px) {
+  .card-meta {
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+}
+
+/* ---- statement and footer ------------------------------------------------------------- */
+
+.lb-statement {
+  padding: clamp(4rem, 3rem + 5vw, 8rem) var(--pad);
+}
+.lb-statement p {
+  max-width: 44ch;
+  margin: 0 auto;
+  font-size: clamp(1.05rem, 0.85rem + 1vw, 1.6rem);
+  font-weight: 550;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  text-align: center;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.lb-footer {
+  padding: 2.5rem var(--pad) 3rem;
+  border-top: 1px solid var(--line);
+}
+.lb-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.75rem;
+  margin-bottom: 1.75rem;
+}
+.lb-note {
+  max-width: 60ch;
+  margin: 0.5rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+}

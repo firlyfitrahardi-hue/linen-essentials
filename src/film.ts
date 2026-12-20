@@ -3,13 +3,21 @@
 // hidden tabs, has a pause button, and with reduced motion it shows a still until asked to play.
 import { asset } from './data'
 
-const CLIPS = ['venice', 'seoul', 'berlin', 'london']
+export const CLIPS = ['venice', 'seoul', 'berlin', 'london']
 
-export function mountFilm(root: HTMLElement) {
+interface FilmOptions {
+  /** The clips this frame plays, in order. */
+  clips?: string[]
+  /** The play/pause button. Several frames may share one; each toggles with it. */
+  button?: HTMLButtonElement
+}
+
+export function mountFilm(root: HTMLElement, options: FilmOptions = {}) {
+  const clips = options.clips ?? CLIPS
   const [a, b] = [...root.querySelectorAll<HTMLVideoElement>('video')]
-  const button = root.querySelector<HTMLButtonElement>('[data-film-toggle]')!
+  const button = options.button ?? root.querySelector<HTMLButtonElement>('[data-film-toggle]')!
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
-  const src = (n: number) => asset(`video/${CLIPS[n % CLIPS.length]}.mp4`)
+  const src = (n: number) => asset(`video/${clips[n % clips.length]}.mp4`)
 
   let front = a
   let back = b
@@ -18,13 +26,13 @@ export function mountFilm(root: HTMLElement) {
   let visible = false
   let loaded = false
 
-  a.poster = asset(`video/${CLIPS[0]}.webp`)
+  a.poster = asset(`video/${clips[0]}.webp`)
 
   const load = () => {
     if (loaded) return
     loaded = true
     a.src = src(0)
-    b.src = src(1)
+    if (clips.length > 1) b.src = src(1)
     b.preload = 'auto'
   }
 
@@ -36,10 +44,15 @@ export function mountFilm(root: HTMLElement) {
     } else front.pause()
     button.setAttribute('aria-pressed', String(!wanted))
     button.setAttribute('aria-label', wanted ? 'Pause the film' : 'Play the film')
-    root.dataset.state = wanted ? 'playing' : 'paused'
+    button.dataset.state = wanted ? 'playing' : 'paused'
   }
 
   const advance = () => {
+    if (clips.length === 1) {
+      front.currentTime = 0
+      front.play().catch(() => {})
+      return
+    }
     index++
     back.currentTime = 0
     back.classList.add('is-front')

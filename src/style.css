@@ -585,12 +585,11 @@ button {
   height: 1rem;
   fill: currentColor;
 }
-.care-film .i-play,
-.care-film[data-state='playing'] .i-play,
-.care-film[data-state='paused'] .i-pause {
+[data-film-toggle] .i-play,
+[data-film-toggle][data-state='paused'] .i-pause {
   display: none;
 }
-.care-film[data-state='paused'] .i-play {
+[data-film-toggle][data-state='paused'] .i-play {
   display: block;
 }
 
